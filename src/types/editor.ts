@@ -113,7 +113,14 @@ export interface DesignTemplate {
 }
 
 export type TextPresetKind = 'heading' | 'subheading' | 'body'
-export type ShapePresetKind = 'rect' | 'rounded-rect' | 'circle' | 'pill'
+export type TextPairingKind = 'editorial' | 'keynote' | 'minimal'
+export type ShapePresetKind =
+  | 'rect'
+  | 'rounded-rect'
+  | 'circle'
+  | 'pill'
+  | 'line'
+  | 'frame'
 
 export interface EditorStoreState {
   projectTitle: string
@@ -151,6 +158,7 @@ export interface EditorStoreState {
   setEditingTextId: (id: string | null) => void
 
   addText: (preset: TextPresetKind) => string
+  addTextPairing: (pairing: TextPairingKind) => void
   addShape: (preset: ShapePresetKind) => string
   addImageFromDataUrl: (
     src: string,

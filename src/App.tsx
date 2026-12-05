@@ -53,7 +53,7 @@ export function App() {
   }, [deleteSelected, undo, redo, editingTextId])
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-slate-100 text-slate-900">
+    <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#EFF0F4] text-[#1D1D1F]">
       <TopBar />
       <div className="flex-1 min-h-0 flex overflow-hidden">
         <LeftSidebar />
