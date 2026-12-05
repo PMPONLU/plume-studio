@@ -10,38 +10,36 @@ import {
   Transformer,
 } from 'react-konva'
 import { useEditorStore } from '../../store/useEditorStore'
-import {
-  ARTBOARD_HEIGHT,
-  ARTBOARD_WIDTH,
-  type CanvasElement,
-  type TextElement,
-} from '../../types/editor'
+import type { CanvasElement, TextElement } from '../../types/editor'
 import { CanvasImageNode } from './CanvasImageNode'
 
 export function EditorCanvas() {
   const elements = useEditorStore((s) => s.elements)
   const selectedId = useEditorStore((s) => s.selectedId)
   const editingTextId = useEditorStore((s) => s.editingTextId)
+  const canvasWidth = useEditorStore((s) => s.canvasWidth)
+  const canvasHeight = useEditorStore((s) => s.canvasHeight)
   const canvasBackground = useEditorStore((s) => s.canvasBackground)
   const projectTitle = useEditorStore((s) => s.projectTitle)
   const zoom = useEditorStore((s) => s.zoom)
+  const fitTrigger = useEditorStore((s) => s.fitTrigger)
 
   const selectElement = useEditorStore((s) => s.selectElement)
   const setEditingTextId = useEditorStore((s) => s.setEditingTextId)
   const updateElement = useEditorStore((s) => s.updateElement)
-  const resetZoom = useEditorStore((s) => s.resetZoom)
+  const setZoom = useEditorStore((s) => s.setZoom)
   const registerExportHandler = useEditorStore((s) => s.registerExportHandler)
 
   const containerRef = useRef<HTMLDivElement | null>(null)
   const artboardExportGroupRef = useRef<Konva.Group | null>(null)
   const transformerRef = useRef<Konva.Transformer | null>(null)
   const nodeRefs = useRef<Record<string, Konva.Node | null>>({})
-  const hasAutoFittedRef = useRef(false)
+  const lastAppliedFitRef = useRef<number>(0)
 
-  const [viewport, setViewport] = useState({ width: 900, height: 700 })
+  const [viewport, setViewport] = useState({ width: 0, height: 0 })
   const [inlineTextDraft, setInlineTextDraft] = useState('')
 
-  // Observer la taille réelle de la zone centrale et ajuster le zoom initial
+  // Observer la taille réelle de la zone centrale
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
@@ -53,39 +51,45 @@ export function EditorCanvas() {
         width: Math.floor(rect.width),
         height: Math.floor(rect.height),
       })
-
-      if (!hasAutoFittedRef.current) {
-        hasAutoFittedRef.current = true
-        const fit = Math.min(
-          (rect.width - 96) / ARTBOARD_WIDTH,
-          (rect.height - 96) / ARTBOARD_HEIGHT,
-        )
-        const clampedFit = Math.min(
-          0.85,
-          Math.max(0.28, Math.floor(fit * 100) / 100),
-        )
-        resetZoom(clampedFit)
-      }
     }
 
     updateSize()
     const observer = new ResizeObserver(updateSize)
     observer.observe(el)
     return () => observer.disconnect()
-  }, [resetZoom])
+  }, [])
+
+  // Recalculer automatiquement le zoom optimal à l'ouverture et lors d'un changement de format / modèle
+  useEffect(() => {
+    if (viewport.width <= 0 || viewport.height <= 0) return
+    if (lastAppliedFitRef.current === fitTrigger) return
+
+    lastAppliedFitRef.current = fitTrigger
+    const fit = Math.min(
+      (viewport.width - 96) / canvasWidth,
+      (viewport.height - 96) / canvasHeight,
+    )
+    const clampedFit = Math.min(
+      0.95,
+      Math.max(0.18, Math.floor(fit * 100) / 100),
+    )
+    setZoom(clampedFit)
+  }, [viewport.width, viewport.height, canvasWidth, canvasHeight, fitTrigger, setZoom])
 
   // Dimensions de la scène Konva et position centrée du plan de travail
   const padding = 40
+  const effectiveVpW = viewport.width || 900
+  const effectiveVpH = viewport.height || 700
   const stageWidth = Math.max(
-    viewport.width,
-    Math.round(ARTBOARD_WIDTH * zoom + padding * 2),
+    effectiveVpW,
+    Math.round(canvasWidth * zoom + padding * 2),
   )
   const stageHeight = Math.max(
-    viewport.height,
-    Math.round(ARTBOARD_HEIGHT * zoom + padding * 2),
+    effectiveVpH,
+    Math.round(canvasHeight * zoom + padding * 2),
   )
-  const offsetX = Math.round((stageWidth - ARTBOARD_WIDTH * zoom) / 2)
-  const offsetY = Math.round((stageHeight - ARTBOARD_HEIGHT * zoom) / 2)
+  const offsetX = Math.round((stageWidth - canvasWidth * zoom) / 2)
+  const offsetY = Math.round((stageHeight - canvasHeight * zoom) / 2)
 
   const selectedElement = useMemo(
     () => elements.find((el) => el.id === selectedId) ?? null,
@@ -116,9 +120,9 @@ export function EditorCanvas() {
     }
     tr.nodes([])
     tr.getLayer()?.batchDraw()
-  }, [selectedId, editingTextId, elements, zoom])
+  }, [selectedId, editingTextId, elements, zoom, canvasWidth, canvasHeight])
 
-  // Enregistrer le gestionnaire d'export PNG haute qualité (1080x1080 @ pixelRatio: 2)
+  // Export PNG haute qualité (canvasWidth × canvasHeight @ pixelRatio: 2)
   const exportArtboardPng = useCallback(() => {
     const group = artboardExportGroupRef.current
     if (!group) return
@@ -128,15 +132,14 @@ export function EditorCanvas() {
     const prevScaleX = group.scaleX()
     const prevScaleY = group.scaleY()
 
-    // Réinitialiser synchrone dans le repère 1080x1080 natif pour un export exact 2160x2160 px
     group.position({ x: 0, y: 0 })
     group.scale({ x: 1, y: 1 })
 
     const dataUrl = group.toDataURL({
       x: 0,
       y: 0,
-      width: ARTBOARD_WIDTH,
-      height: ARTBOARD_HEIGHT,
+      width: canvasWidth,
+      height: canvasHeight,
       pixelRatio: 2,
       mimeType: 'image/png',
     })
@@ -153,12 +156,12 @@ export function EditorCanvas() {
         .replace(/^-+|-+$/g, '') || 'design-plume'
 
     const link = document.createElement('a')
-    link.download = `${safeFileName}.png`
+    link.download = `${safeFileName}-${canvasWidth}x${canvasHeight}.png`
     link.href = dataUrl
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
-  }, [projectTitle])
+  }, [projectTitle, canvasWidth, canvasHeight])
 
   useEffect(() => {
     registerExportHandler(exportArtboardPng)
@@ -322,15 +325,15 @@ export function EditorCanvas() {
               name="artboard-background"
               x={offsetX}
               y={offsetY}
-              width={ARTBOARD_WIDTH * zoom}
-              height={ARTBOARD_HEIGHT * zoom}
+              width={canvasWidth * zoom}
+              height={canvasHeight * zoom}
               fill="#FFFFFF"
               shadowColor="rgba(15, 23, 42, 0.16)"
               shadowBlur={28}
               shadowOffsetY={8}
             />
 
-            {/* Groupe exportable 1080×1080 */}
+            {/* Groupe exportable aux dimensions exactes du format */}
             <Group
               ref={artboardExportGroupRef}
               x={offsetX}
@@ -342,17 +345,17 @@ export function EditorCanvas() {
                 name="artboard-background"
                 x={0}
                 y={0}
-                width={ARTBOARD_WIDTH}
-                height={ARTBOARD_HEIGHT}
+                width={canvasWidth}
+                height={canvasHeight}
                 fill={canvasBackground}
               />
 
-              {/* Découpe stricte aux limites du plan de travail 1080×1080 */}
+              {/* Découpe stricte aux limites du plan de travail */}
               <Group
                 clipX={0}
                 clipY={0}
-                clipWidth={ARTBOARD_WIDTH}
-                clipHeight={ARTBOARD_HEIGHT}
+                clipWidth={canvasWidth}
+                clipHeight={canvasHeight}
               >
                 {elements.map((el) => {
                   const registerNode = (node: Konva.Node | null) => {

@@ -9,21 +9,83 @@ import {
   Type,
   Upload,
 } from 'lucide-react'
-import { useRef, useState, type ChangeEvent, type DragEvent } from 'react'
-import { DESIGN_TEMPLATES } from '../../constants/templates'
+import { useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
+import {
+  DESIGN_TEMPLATES,
+  TEMPLATE_CATEGORIES,
+} from '../../constants/templates'
 import { useEditorStore } from '../../store/useEditorStore'
-import type { SidebarTab } from '../../types/editor'
+import type { DesignTemplate, SidebarTab } from '../../types/editor'
 
 const TABS: { id: SidebarTab; label: string; icon: typeof Type }[] = [
+  { id: 'templates', label: 'Modèles', icon: LayoutTemplate },
   { id: 'text', label: 'Texte', icon: Type },
   { id: 'shapes', label: 'Formes', icon: Shapes },
   { id: 'uploads', label: 'Importer', icon: ImagePlus },
-  { id: 'templates', label: 'Modèles', icon: LayoutTemplate },
 ]
+
+function TemplatePreviewArtwork({ tpl }: { tpl: DesignTemplate }) {
+  // Calculer des dimensions proportionnelles fidèles au ratio du modèle
+  const isLandscape = tpl.width > tpl.height
+  const isStory = tpl.height > tpl.width * 1.4
+  const isPoster = !isStory && tpl.height > tpl.width
+
+  const aspectClass = isLandscape
+    ? 'w-full aspect-[16/9]'
+    : isStory
+      ? 'w-[54%] mx-auto aspect-[9/16]'
+      : isPoster
+        ? 'w-[74%] mx-auto aspect-[4/5]'
+        : 'w-[78%] mx-auto aspect-square'
+
+  const isLightBg =
+    tpl.canvasBackground.toUpperCase() === '#FFFFFF' ||
+    tpl.canvasBackground.toUpperCase().startsWith('#F') ||
+    tpl.canvasBackground.toUpperCase().startsWith('#E')
+
+  return (
+    <div className="w-full py-3 px-3 bg-slate-100/90 flex items-center justify-center relative overflow-hidden">
+      <div
+        className={`${aspectClass} rounded-lg shadow-sm border border-slate-900/10 relative overflow-hidden flex flex-col justify-between p-2.5 transition-transform duration-200 group-hover:scale-[1.03]`}
+        style={{ backgroundColor: tpl.canvasBackground }}
+      >
+        {/* Formes décoratives miniatures évoquant la composition */}
+        <div
+          className="w-10 h-10 rounded-full absolute -right-2 -top-2 opacity-80"
+          style={{ backgroundColor: tpl.accentColor }}
+        />
+        {tpl.secondaryColor && (
+          <div
+            className="w-14 h-5 rounded-md opacity-25"
+            style={{ backgroundColor: tpl.secondaryColor }}
+          />
+        )}
+
+        <div className="relative z-10 mt-auto">
+          <span
+            className="inline-block text-[9px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded mb-1 text-white"
+            style={{ backgroundColor: tpl.accentColor }}
+          >
+            {tpl.categoryLabel}
+          </span>
+          <div
+            className={`text-xs font-extrabold leading-tight truncate ${
+              isLightBg ? 'text-slate-900' : 'text-white'
+            }`}
+          >
+            {tpl.previewHeadline}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export function LeftSidebar() {
   const activeTab = useEditorStore((s) => s.activeTab)
   const setActiveTab = useEditorStore((s) => s.setActiveTab)
+  const selectedCategory = useEditorStore((s) => s.selectedCategory)
+  const setSelectedCategory = useEditorStore((s) => s.setSelectedCategory)
   const addText = useEditorStore((s) => s.addText)
   const addShape = useEditorStore((s) => s.addShape)
   const addImageFromDataUrl = useEditorStore((s) => s.addImageFromDataUrl)
@@ -36,9 +98,19 @@ export function LeftSidebar() {
   const [isDraggingFile, setIsDraggingFile] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
 
+  const filteredTemplates = useMemo(
+    () =>
+      selectedCategory === 'all'
+        ? DESIGN_TEMPLATES
+        : DESIGN_TEMPLATES.filter((t) => t.category === selectedCategory),
+    [selectedCategory],
+  )
+
   const processImageFile = (file: File) => {
     if (!file.type.startsWith('image/')) {
-      setUploadError('Veuillez sélectionner un fichier image valide (PNG, JPG, WebP, SVG).')
+      setUploadError(
+        'Veuillez sélectionner un fichier image valide (PNG, JPG, WebP, SVG).',
+      )
       return
     }
     setUploadError(null)
@@ -116,27 +188,91 @@ export function LeftSidebar() {
       </nav>
 
       {/* Contenu contextuel de l'onglet actif */}
-      <div className="w-[268px] h-full flex flex-col overflow-hidden">
+      <div className="w-[292px] h-full flex flex-col overflow-hidden">
         <div className="px-4 py-3.5 border-b border-slate-100">
           <h2 className="text-sm font-bold text-slate-900 m-0">
+            {activeTab === 'templates' && 'Galerie de Modèles'}
             {activeTab === 'text' && 'Typographie'}
             {activeTab === 'shapes' && 'Formes géométriques'}
             {activeTab === 'uploads' && 'Importer un média'}
-            {activeTab === 'templates' && 'Modèles prêts à l’emploi'}
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
+            {activeTab === 'templates' &&
+              'Présentations PPT, Posts & Stories Insta, Logos et Affiches.'}
             {activeTab === 'text' &&
               'Insérez un bloc texte puis double-cliquez pour éditer.'}
             {activeTab === 'shapes' &&
               'Cliquez sur une forme pour l’ajouter au plan de travail.'}
             {activeTab === 'uploads' &&
               'Importez vos images locales (PNG, JPG, SVG, WebP).'}
-            {activeTab === 'templates' &&
-              'Démarrez rapidement avec une mise en page 1080×1080.'}
           </p>
+
+          {/* Filtres de catégories dans l'onglet Modèles */}
+          {activeTab === 'templates' && (
+            <div className="flex flex-wrap gap-1.5 mt-3">
+              {TEMPLATE_CATEGORIES.map((cat) => {
+                const isSelected = selectedCategory === cat.id
+                return (
+                  <button
+                    key={cat.id}
+                    id={`cat-filter-${cat.id}`}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-slate-900 text-white shadow-2xs'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                )
+              })}
+            </div>
+          )}
         </div>
 
         <div className="flex-1 overflow-y-auto studio-scroll p-4 space-y-3">
+          {/* ONGLET MODÈLES */}
+          {activeTab === 'templates' && (
+            <div className="space-y-3">
+              {filteredTemplates.map((tpl) => (
+                <button
+                  key={tpl.id}
+                  id={`template-${tpl.id}`}
+                  type="button"
+                  onClick={() => applyTemplate(tpl)}
+                  className="w-full text-left rounded-xl border border-slate-200 overflow-hidden bg-white hover:border-blue-500 hover:shadow-sm transition-all cursor-pointer group"
+                >
+                  <TemplatePreviewArtwork tpl={tpl} />
+                  <div className="p-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors truncate">
+                        {tpl.name}
+                      </div>
+                      <div className="text-[11px] text-slate-500 mt-0.5 truncate">
+                        {tpl.subtitle}
+                      </div>
+                    </div>
+                    <span className="shrink-0 text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                      {tpl.width}×{tpl.height}
+                    </span>
+                  </div>
+                </button>
+              ))}
+
+              <button
+                id="clear-canvas-btn"
+                type="button"
+                onClick={clearCanvas}
+                className="w-full py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Vider le plan de travail</span>
+              </button>
+            </div>
+          )}
+
           {/* ONGLET TEXTE */}
           {activeTab === 'text' && (
             <div className="space-y-2.5">
@@ -150,7 +286,7 @@ export function LeftSidebar() {
                   Ajouter un titre
                 </span>
                 <span className="block text-[11px] text-slate-500 mt-0.5">
-                  Plus Jakarta Sans • 76 px Gras
+                  Plus Jakarta Sans • Titre principal
                 </span>
               </button>
 
@@ -164,7 +300,7 @@ export function LeftSidebar() {
                   Ajouter un sous-titre
                 </span>
                 <span className="block text-[11px] text-slate-500 mt-0.5">
-                  Plus Jakarta Sans • 44 px Semi-gras
+                  Plus Jakarta Sans • Sous-titre
                 </span>
               </button>
 
@@ -178,7 +314,7 @@ export function LeftSidebar() {
                   Ajouter un paragraphe de corps de texte
                 </span>
                 <span className="block text-[11px] text-slate-500 mt-1">
-                  Inter • 28 px Régulier
+                  Inter • Corps de texte
                 </span>
               </button>
 
@@ -324,58 +460,6 @@ export function LeftSidebar() {
                   </div>
                 </div>
               )}
-            </div>
-          )}
-
-          {/* ONGLET MODÈLES */}
-          {activeTab === 'templates' && (
-            <div className="space-y-3">
-              {DESIGN_TEMPLATES.map((tpl) => (
-                <button
-                  key={tpl.id}
-                  id={`template-${tpl.id}`}
-                  type="button"
-                  onClick={() => applyTemplate(tpl)}
-                  className="w-full text-left rounded-xl border border-slate-200 overflow-hidden bg-white hover:border-blue-400 hover:shadow-sm transition-all cursor-pointer group"
-                >
-                  <div
-                    className="h-24 w-full p-3 flex flex-col justify-between relative overflow-hidden"
-                    style={{ backgroundColor: tpl.canvasBackground }}
-                  >
-                    <div
-                      className="w-12 h-12 rounded-full opacity-85 self-end -mr-2 -mt-2 transition-transform group-hover:scale-110"
-                      style={{ backgroundColor: tpl.accentColor }}
-                    />
-                    <span
-                      className="text-xs font-bold px-2 py-0.5 rounded-md w-fit"
-                      style={{
-                        backgroundColor: tpl.accentColor,
-                        color: '#FFFFFF',
-                      }}
-                    >
-                      1080 × 1080
-                    </span>
-                  </div>
-                  <div className="p-3 border-t border-slate-100">
-                    <div className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-                      {tpl.name}
-                    </div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">
-                      {tpl.subtitle}
-                    </div>
-                  </div>
-                </button>
-              ))}
-
-              <button
-                id="clear-canvas-btn"
-                type="button"
-                onClick={clearCanvas}
-                className="w-full py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 flex items-center justify-center gap-2 transition-colors cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Plan de travail vierge</span>
-              </button>
             </div>
           )}
         </div>

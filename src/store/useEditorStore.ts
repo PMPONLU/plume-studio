@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import {
-  ARTBOARD_HEIGHT,
-  ARTBOARD_WIDTH,
+  DEFAULT_ARTBOARD_HEIGHT,
+  DEFAULT_ARTBOARD_WIDTH,
   type CanvasElement,
   type DesignTemplate,
   type EditorStoreState,
@@ -24,28 +24,36 @@ const pushSnapshot = (
   past: HistorySnapshot[],
   elements: CanvasElement[],
   canvasBackground: string,
+  canvasWidth: number,
+  canvasHeight: number,
 ): HistorySnapshot[] => {
   const next = [
     ...past,
     {
       elements: cloneElements(elements),
       canvasBackground,
+      canvasWidth,
+      canvasHeight,
     },
   ]
   return next.length > MAX_HISTORY ? next.slice(next.length - MAX_HISTORY) : next
 }
 
 const clampZoom = (z: number): number =>
-  Math.min(2.5, Math.max(0.2, Math.round(z * 100) / 100))
+  Math.min(2.5, Math.max(0.15, Math.round(z * 100) / 100))
 
 export const useEditorStore = create<EditorStoreState>((set, get) => ({
   projectTitle: 'Publication Sans Titre',
+  canvasWidth: DEFAULT_ARTBOARD_WIDTH,
+  canvasHeight: DEFAULT_ARTBOARD_HEIGHT,
   canvasBackground: '#FFFFFF',
   elements: [],
   selectedId: null,
   editingTextId: null,
-  activeTab: 'shapes',
-  zoom: 0.58,
+  activeTab: 'templates',
+  selectedCategory: 'all',
+  zoom: 0.55,
+  fitTrigger: 1,
   uploadedAssets: [],
 
   past: [],
@@ -70,22 +78,61 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
         canvasBackground: color,
         past: shouldCoalesce
           ? state.past
-          : pushSnapshot(state.past, state.elements, state.canvasBackground),
+          : pushSnapshot(
+              state.past,
+              state.elements,
+              state.canvasBackground,
+              state.canvasWidth,
+              state.canvasHeight,
+            ),
         future: [],
         lastCoalesceKey: coalesceKey ?? null,
         lastCoalesceTime: now,
       }
     }),
 
+  setCanvasSize: (width, height) =>
+    set((state) => {
+      const safeW = Math.min(4000, Math.max(200, Math.round(width)))
+      const safeH = Math.min(4000, Math.max(200, Math.round(height)))
+      if (safeW === state.canvasWidth && safeH === state.canvasHeight) {
+        return state
+      }
+      return {
+        past: pushSnapshot(
+          state.past,
+          state.elements,
+          state.canvasBackground,
+          state.canvasWidth,
+          state.canvasHeight,
+        ),
+        future: [],
+        canvasWidth: safeW,
+        canvasHeight: safeH,
+        fitTrigger: state.fitTrigger + 1,
+        lastCoalesceKey: null,
+      }
+    }),
+
   setActiveTab: (activeTab) => set({ activeTab }),
+
+  setSelectedCategory: (selectedCategory) => set({ selectedCategory }),
 
   setZoom: (zoom) => set({ zoom: clampZoom(zoom) }),
 
-  zoomIn: () => set((state) => ({ zoom: clampZoom(state.zoom + 0.1) })),
+  zoomIn: () => set((state) => ({ zoom: clampZoom(state.zoom + 0.08) })),
 
-  zoomOut: () => set((state) => ({ zoom: clampZoom(state.zoom - 0.1) })),
+  zoomOut: () => set((state) => ({ zoom: clampZoom(state.zoom - 0.08) })),
 
-  resetZoom: (fitZoom) => set({ zoom: clampZoom(fitZoom ?? 0.58) }),
+  resetZoom: (fitZoom) =>
+    set((state) =>
+      fitZoom !== undefined
+        ? { zoom: clampZoom(fitZoom) }
+        : { fitTrigger: state.fitTrigger + 1 },
+    ),
+
+  requestFitZoom: () =>
+    set((state) => ({ fitTrigger: state.fitTrigger + 1 })),
 
   selectElement: (selectedId) =>
     set((state) => ({
@@ -99,7 +146,9 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
   addText: (preset: TextPresetKind) => {
     const id = createId('txt')
     const state = get()
-    const offset = (state.elements.length % 6) * 22
+    const { canvasWidth, canvasHeight } = state
+    const baseScale = Math.min(canvasWidth, canvasHeight) / 1080
+    const offset = (state.elements.length % 6) * 20
 
     const presets: Record<
       TextPresetKind,
@@ -116,29 +165,29 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
       heading: {
         name: 'Titre',
         text: 'Votre titre principal',
-        fontSize: 76,
+        fontSize: Math.max(36, Math.round(76 * baseScale)),
         fontWeight: 'bold',
         fontFamily: 'Plus Jakarta Sans',
-        width: 760,
-        height: 100,
+        width: Math.round(Math.min(canvasWidth * 0.78, 860)),
+        height: Math.round(100 * baseScale),
       },
       subheading: {
         name: 'Sous-titre',
         text: 'Un sous-titre clair et percutant',
-        fontSize: 44,
+        fontSize: Math.max(24, Math.round(44 * baseScale)),
         fontWeight: 'bold',
         fontFamily: 'Plus Jakarta Sans',
-        width: 720,
-        height: 64,
+        width: Math.round(Math.min(canvasWidth * 0.74, 780)),
+        height: Math.round(64 * baseScale),
       },
       body: {
         name: 'Paragraphe',
         text: 'Double-cliquez sur ce bloc ou utilisez le panneau de droite pour personnaliser votre texte.',
-        fontSize: 28,
+        fontSize: Math.max(18, Math.round(28 * baseScale)),
         fontWeight: 'normal',
         fontFamily: 'Inter',
-        width: 680,
-        height: 96,
+        width: Math.round(Math.min(canvasWidth * 0.7, 720)),
+        height: Math.round(96 * baseScale),
       },
     }
 
@@ -147,8 +196,8 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
       id,
       type: 'text',
       name: cfg.name,
-      x: Math.round((ARTBOARD_WIDTH - cfg.width) / 2 + offset),
-      y: Math.round((ARTBOARD_HEIGHT - cfg.height) / 2 - 40 + offset),
+      x: Math.round((canvasWidth - cfg.width) / 2 + offset),
+      y: Math.round((canvasHeight - cfg.height) / 2 - 30 + offset),
       width: cfg.width,
       height: cfg.height,
       rotation: 0,
@@ -164,7 +213,13 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
     }
 
     set({
-      past: pushSnapshot(state.past, state.elements, state.canvasBackground),
+      past: pushSnapshot(
+        state.past,
+        state.elements,
+        state.canvasBackground,
+        state.canvasWidth,
+        state.canvasHeight,
+      ),
       future: [],
       elements: [...state.elements, newElement],
       selectedId: id,
@@ -178,18 +233,20 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
   addShape: (preset: ShapePresetKind) => {
     const id = createId('shp')
     const state = get()
-    const offset = (state.elements.length % 6) * 26
+    const { canvasWidth, canvasHeight } = state
+    const baseScale = Math.min(canvasWidth, canvasHeight) / 1080
+    const offset = (state.elements.length % 6) * 24
 
     let newElement: CanvasElement
 
     if (preset === 'circle') {
-      const radius = 150
+      const radius = Math.max(60, Math.round(150 * baseScale))
       newElement = {
         id,
         type: 'circle',
         name: 'Cercle',
-        x: Math.round(ARTBOARD_WIDTH / 2 + offset),
-        y: Math.round(ARTBOARD_HEIGHT / 2 + offset),
+        x: Math.round(canvasWidth / 2 + offset),
+        y: Math.round(canvasHeight / 2 + offset),
         width: radius * 2,
         height: radius * 2,
         radius,
@@ -198,46 +255,46 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
         fill: '#0D9488',
       }
     } else if (preset === 'rounded-rect') {
-      const width = 380
-      const height = 260
+      const width = Math.max(140, Math.round(380 * baseScale))
+      const height = Math.max(100, Math.round(260 * baseScale))
       newElement = {
         id,
         type: 'rect',
         name: 'Rectangle arrondi',
-        x: Math.round((ARTBOARD_WIDTH - width) / 2 + offset),
-        y: Math.round((ARTBOARD_HEIGHT - height) / 2 + offset),
+        x: Math.round((canvasWidth - width) / 2 + offset),
+        y: Math.round((canvasHeight - height) / 2 + offset),
         width,
         height,
-        cornerRadius: 40,
+        cornerRadius: Math.round(40 * baseScale),
         rotation: 0,
         opacity: 1,
         fill: '#2563EB',
       }
     } else if (preset === 'pill') {
-      const width = 420
-      const height = 110
+      const width = Math.max(160, Math.round(420 * baseScale))
+      const height = Math.max(54, Math.round(110 * baseScale))
       newElement = {
         id,
         type: 'rect',
         name: 'Badge pastille',
-        x: Math.round((ARTBOARD_WIDTH - width) / 2 + offset),
-        y: Math.round((ARTBOARD_HEIGHT - height) / 2 + offset),
+        x: Math.round((canvasWidth - width) / 2 + offset),
+        y: Math.round((canvasHeight - height) / 2 + offset),
         width,
         height,
-        cornerRadius: 55,
+        cornerRadius: Math.round(height / 2),
         rotation: 0,
         opacity: 1,
         fill: '#EA580C',
       }
     } else {
-      const width = 360
-      const height = 360
+      const width = Math.max(140, Math.round(360 * baseScale))
+      const height = Math.max(140, Math.round(360 * baseScale))
       newElement = {
         id,
         type: 'rect',
         name: 'Rectangle',
-        x: Math.round((ARTBOARD_WIDTH - width) / 2 + offset),
-        y: Math.round((ARTBOARD_HEIGHT - height) / 2 + offset),
+        x: Math.round((canvasWidth - width) / 2 + offset),
+        y: Math.round((canvasHeight - height) / 2 + offset),
         width,
         height,
         cornerRadius: 0,
@@ -248,7 +305,13 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
     }
 
     set({
-      past: pushSnapshot(state.past, state.elements, state.canvasBackground),
+      past: pushSnapshot(
+        state.past,
+        state.elements,
+        state.canvasBackground,
+        state.canvasWidth,
+        state.canvasHeight,
+      ),
       future: [],
       elements: [...state.elements, newElement],
       selectedId: id,
@@ -276,7 +339,8 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
   insertUploadedAsset: (asset) => {
     const id = createId('img')
     const state = get()
-    const maxDim = 680
+    const { canvasWidth, canvasHeight } = state
+    const maxDim = Math.round(Math.min(canvasWidth, canvasHeight) * 0.64)
     const safeW = Math.max(1, asset.naturalWidth)
     const safeH = Math.max(1, asset.naturalHeight)
     const scale = Math.min(1, maxDim / Math.max(safeW, safeH))
@@ -288,8 +352,8 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
       id,
       type: 'image',
       name: asset.name || 'Image importée',
-      x: Math.round((ARTBOARD_WIDTH - width) / 2 + offset),
-      y: Math.round((ARTBOARD_HEIGHT - height) / 2 + offset),
+      x: Math.round((canvasWidth - width) / 2 + offset),
+      y: Math.round((canvasHeight - height) / 2 + offset),
       width,
       height,
       rotation: 0,
@@ -299,7 +363,13 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
     }
 
     set({
-      past: pushSnapshot(state.past, state.elements, state.canvasBackground),
+      past: pushSnapshot(
+        state.past,
+        state.elements,
+        state.canvasBackground,
+        state.canvasWidth,
+        state.canvasHeight,
+      ),
       future: [],
       elements: [...state.elements, newElement],
       selectedId: id,
@@ -332,7 +402,13 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
         past:
           !recordHistory || shouldCoalesce
             ? state.past
-            : pushSnapshot(state.past, state.elements, state.canvasBackground),
+            : pushSnapshot(
+                state.past,
+                state.elements,
+                state.canvasBackground,
+                state.canvasWidth,
+                state.canvasHeight,
+              ),
         future: recordHistory ? [] : state.future,
         lastCoalesceKey: coalesceKey ?? null,
         lastCoalesceTime: now,
@@ -343,7 +419,13 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
     set((state) => {
       if (!state.elements.some((el) => el.id === id)) return state
       return {
-        past: pushSnapshot(state.past, state.elements, state.canvasBackground),
+        past: pushSnapshot(
+          state.past,
+          state.elements,
+          state.canvasBackground,
+          state.canvasWidth,
+          state.canvasHeight,
+        ),
         future: [],
         elements: state.elements.filter((el) => el.id !== id),
         selectedId: state.selectedId === id ? null : state.selectedId,
@@ -372,7 +454,13 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
         y: source.y + 28,
       }
       return {
-        past: pushSnapshot(state.past, state.elements, state.canvasBackground),
+        past: pushSnapshot(
+          state.past,
+          state.elements,
+          state.canvasBackground,
+          state.canvasWidth,
+          state.canvasHeight,
+        ),
         future: [],
         elements: [...state.elements, duplicated],
         selectedId: copyId,
@@ -387,15 +475,21 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
       if (!source) return state
       const centeredX =
         source.type === 'circle'
-          ? Math.round(ARTBOARD_WIDTH / 2)
-          : Math.round((ARTBOARD_WIDTH - source.width) / 2)
+          ? Math.round(state.canvasWidth / 2)
+          : Math.round((state.canvasWidth - source.width) / 2)
       const centeredY =
         source.type === 'circle'
-          ? Math.round(ARTBOARD_HEIGHT / 2)
-          : Math.round((ARTBOARD_HEIGHT - source.height) / 2)
+          ? Math.round(state.canvasHeight / 2)
+          : Math.round((state.canvasHeight - source.height) / 2)
 
       return {
-        past: pushSnapshot(state.past, state.elements, state.canvasBackground),
+        past: pushSnapshot(
+          state.past,
+          state.elements,
+          state.canvasBackground,
+          state.canvasWidth,
+          state.canvasHeight,
+        ),
         future: [],
         elements: state.elements.map((el) =>
           el.id === id ? { ...el, x: centeredX, y: centeredY } : el,
@@ -412,7 +506,13 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
       const [item] = next.splice(idx, 1)
       next.splice(idx + 1, 0, item)
       return {
-        past: pushSnapshot(state.past, state.elements, state.canvasBackground),
+        past: pushSnapshot(
+          state.past,
+          state.elements,
+          state.canvasBackground,
+          state.canvasWidth,
+          state.canvasHeight,
+        ),
         future: [],
         elements: next,
         lastCoalesceKey: null,
@@ -427,7 +527,13 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
       const [item] = next.splice(idx, 1)
       next.splice(idx - 1, 0, item)
       return {
-        past: pushSnapshot(state.past, state.elements, state.canvasBackground),
+        past: pushSnapshot(
+          state.past,
+          state.elements,
+          state.canvasBackground,
+          state.canvasWidth,
+          state.canvasHeight,
+        ),
         future: [],
         elements: next,
         lastCoalesceKey: null,
@@ -441,13 +547,22 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
         id: createId(el.type),
       }))
       return {
-        past: pushSnapshot(state.past, state.elements, state.canvasBackground),
+        past: pushSnapshot(
+          state.past,
+          state.elements,
+          state.canvasBackground,
+          state.canvasWidth,
+          state.canvasHeight,
+        ),
         future: [],
+        canvasWidth: template.width,
+        canvasHeight: template.height,
         canvasBackground: template.canvasBackground,
         elements: cloned,
         selectedId: null,
         editingTextId: null,
         projectTitle: template.name,
+        fitTrigger: state.fitTrigger + 1,
         lastCoalesceKey: null,
       }
     }),
@@ -458,7 +573,13 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
         return state
       }
       return {
-        past: pushSnapshot(state.past, state.elements, state.canvasBackground),
+        past: pushSnapshot(
+          state.past,
+          state.elements,
+          state.canvasBackground,
+          state.canvasWidth,
+          state.canvasHeight,
+        ),
         future: [],
         elements: [],
         canvasBackground: '#FFFFFF',
@@ -476,17 +597,26 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
       const currentSnapshot: HistorySnapshot = {
         elements: cloneElements(state.elements),
         canvasBackground: state.canvasBackground,
+        canvasWidth: state.canvasWidth,
+        canvasHeight: state.canvasHeight,
       }
       const stillExists = previous.elements.some(
         (el) => el.id === state.selectedId,
       )
+      const sizeChanged =
+        previous.canvasWidth !== state.canvasWidth ||
+        previous.canvasHeight !== state.canvasHeight
+
       return {
         past: nextPast,
         future: [currentSnapshot, ...state.future].slice(0, MAX_HISTORY),
         elements: cloneElements(previous.elements),
         canvasBackground: previous.canvasBackground,
+        canvasWidth: previous.canvasWidth,
+        canvasHeight: previous.canvasHeight,
         selectedId: stillExists ? state.selectedId : null,
         editingTextId: null,
+        fitTrigger: sizeChanged ? state.fitTrigger + 1 : state.fitTrigger,
         lastCoalesceKey: null,
       }
     }),
@@ -498,6 +628,8 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
       const currentSnapshot: HistorySnapshot = {
         elements: cloneElements(state.elements),
         canvasBackground: state.canvasBackground,
+        canvasWidth: state.canvasWidth,
+        canvasHeight: state.canvasHeight,
       }
       const stillExists = nextState.elements.some(
         (el) => el.id === state.selectedId,
@@ -506,13 +638,20 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
         !stillExists && nextState.elements.length > state.elements.length
           ? nextState.elements[nextState.elements.length - 1]?.id ?? null
           : null
+      const sizeChanged =
+        nextState.canvasWidth !== state.canvasWidth ||
+        nextState.canvasHeight !== state.canvasHeight
+
       return {
         past: [...state.past, currentSnapshot].slice(-MAX_HISTORY),
         future: remainingFuture,
         elements: cloneElements(nextState.elements),
         canvasBackground: nextState.canvasBackground,
+        canvasWidth: nextState.canvasWidth,
+        canvasHeight: nextState.canvasHeight,
         selectedId: stillExists ? state.selectedId : restoredId,
         editingTextId: null,
+        fitTrigger: sizeChanged ? state.fitTrigger + 1 : state.fitTrigger,
         lastCoalesceKey: null,
       }
     }),

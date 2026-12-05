@@ -1,9 +1,17 @@
-export const ARTBOARD_WIDTH = 1080
-export const ARTBOARD_HEIGHT = 1080
+export const DEFAULT_ARTBOARD_WIDTH = 1080
+export const DEFAULT_ARTBOARD_HEIGHT = 1080
 
 export type ElementType = 'text' | 'rect' | 'circle' | 'image'
 
-export type SidebarTab = 'text' | 'shapes' | 'uploads' | 'templates'
+export type SidebarTab = 'templates' | 'text' | 'shapes' | 'uploads'
+
+export type TemplateCategory =
+  | 'all'
+  | 'ppt'
+  | 'insta-post'
+  | 'insta-story'
+  | 'logo'
+  | 'poster'
 
 export type TextAlign = 'left' | 'center' | 'right'
 export type FontWeight = 'normal' | 'bold'
@@ -68,6 +76,8 @@ export type ElementUpdates = Partial<
 export interface HistorySnapshot {
   elements: CanvasElement[]
   canvasBackground: string
+  canvasWidth: number
+  canvasHeight: number
 }
 
 export interface UploadedAsset {
@@ -78,12 +88,27 @@ export interface UploadedAsset {
   naturalHeight: number
 }
 
+export interface FormatPreset {
+  id: string
+  label: string
+  shortLabel: string
+  category: Exclude<TemplateCategory, 'all'>
+  width: number
+  height: number
+}
+
 export interface DesignTemplate {
   id: string
   name: string
   subtitle: string
+  category: Exclude<TemplateCategory, 'all'>
+  categoryLabel: string
+  width: number
+  height: number
   canvasBackground: string
   accentColor: string
+  secondaryColor?: string
+  previewHeadline: string
   elements: CanvasElement[]
 }
 
@@ -92,12 +117,16 @@ export type ShapePresetKind = 'rect' | 'rounded-rect' | 'circle' | 'pill'
 
 export interface EditorStoreState {
   projectTitle: string
+  canvasWidth: number
+  canvasHeight: number
   canvasBackground: string
   elements: CanvasElement[]
   selectedId: string | null
   editingTextId: string | null
   activeTab: SidebarTab
+  selectedCategory: TemplateCategory
   zoom: number
+  fitTrigger: number
   uploadedAssets: UploadedAsset[]
 
   past: HistorySnapshot[]
@@ -109,11 +138,14 @@ export interface EditorStoreState {
 
   setProjectTitle: (title: string) => void
   setCanvasBackground: (color: string, coalesceKey?: string) => void
+  setCanvasSize: (width: number, height: number) => void
   setActiveTab: (tab: SidebarTab) => void
+  setSelectedCategory: (category: TemplateCategory) => void
   setZoom: (zoom: number) => void
   zoomIn: () => void
   zoomOut: () => void
   resetZoom: (fitZoom?: number) => void
+  requestFitZoom: () => void
 
   selectElement: (id: string | null) => void
   setEditingTextId: (id: string | null) => void
