@@ -23,6 +23,7 @@ import {
 } from '../../constants/templates'
 import { useEditorStore } from '../../store/useEditorStore'
 import type { DesignTemplate, SidebarTab } from '../../types/editor'
+import { ArtboardPreview } from '../common/ArtboardPreview'
 
 const TABS: { id: SidebarTab; label: string; icon: typeof Type }[] = [
   { id: 'templates', label: 'Modèles', icon: LayoutGrid },
@@ -40,11 +41,6 @@ function CompactTemplateCard({
   tpl: DesignTemplate
   onSelect: () => void
 }) {
-  const isLightBg =
-    tpl.canvasBackground.toUpperCase() === '#FFFFFF' ||
-    tpl.canvasBackground.toUpperCase().startsWith('#F') ||
-    tpl.canvasBackground.toUpperCase().startsWith('#E')
-
   return (
     <button
       id={`template-${tpl.id}`}
@@ -52,41 +48,25 @@ function CompactTemplateCard({
       onClick={onSelect}
       className="text-left rounded-2xl border border-black/[0.06] overflow-hidden bg-white hover:shadow-[0_6px_18px_rgba(0,0,0,0.07)] transition-all duration-200 cursor-pointer group flex flex-col"
     >
-      <div className="h-24 w-full bg-[#F5F5F7] p-2.5 flex items-center justify-center relative overflow-hidden">
-        <div
-          className="w-full h-full rounded-xl shadow-xs ring-1 ring-black/[0.05] p-2 flex flex-col justify-between relative overflow-hidden group-hover:scale-[1.04] transition-transform duration-200"
-          style={{
-            background: tpl.canvasGradient?.enabled
-              ? `linear-gradient(${tpl.canvasGradient.angle}deg, ${tpl.canvasGradient.from}, ${tpl.canvasGradient.to})`
-              : tpl.canvasBackground,
-          }}
-        >
-          <div
-            className="w-7 h-7 rounded-full absolute -right-2 -top-2 opacity-85"
-            style={{ backgroundColor: tpl.accentColor }}
-          />
-          <span
-            className="text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full text-white w-fit relative z-10"
-            style={{ backgroundColor: tpl.accentColor }}
-          >
-            {tpl.categoryLabel}
-          </span>
-          <div
-            className={`text-[10px] font-extrabold leading-tight truncate relative z-10 ${
-              isLightBg ? 'text-[#1D1D1F]' : 'text-white'
-            }`}
-          >
-            {tpl.previewHeadline}
-          </div>
-        </div>
+      <div className="h-28 w-full bg-[#F5F5F7] p-2.5 flex items-center justify-center relative overflow-hidden">
+        <ArtboardPreview
+          width={tpl.width}
+          height={tpl.height}
+          background={tpl.canvasBackground}
+          gradient={tpl.canvasGradient}
+          elements={tpl.elements}
+          maxWidth={112}
+          maxHeight={88}
+          className="rounded-md shadow-xs ring-1 ring-black/[0.06] group-hover:scale-[1.05] transition-transform duration-200"
+        />
       </div>
 
-      <div className="px-2.5 py-2">
+      <div className="px-2.5 py-2 border-t border-black/[0.04]">
         <div className="text-[11.5px] font-semibold text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors truncate">
           {tpl.name}
         </div>
-        <div className="text-[10px] text-[#86868B] truncate">
-          {tpl.width}×{tpl.height}
+        <div className="text-[10px] text-[#86868B] truncate tabular-nums">
+          {tpl.categoryLabel} · {tpl.width}×{tpl.height}
         </div>
       </div>
     </button>

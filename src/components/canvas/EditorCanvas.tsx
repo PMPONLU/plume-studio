@@ -31,7 +31,7 @@ import {
   Text as KonvaText,
   Transformer,
 } from 'react-konva'
-import { FONT_OPTIONS } from '../../constants/templates'
+import { FONT_OPTIONS, FORMAT_PRESETS } from '../../constants/templates'
 import { useEditorStore } from '../../store/useEditorStore'
 import type {
   CanvasElement,
@@ -39,6 +39,7 @@ import type {
   TextAlign,
   TextElement,
 } from '../../types/editor'
+import { ArtboardPreview } from '../common/ArtboardPreview'
 import { CanvasImageNode } from './CanvasImageNode'
 
 export function EditorCanvas() {
@@ -116,18 +117,28 @@ export function EditorCanvas() {
     return () => observer.disconnect()
   }, [])
 
-  // Ajuster automatiquement le zoom à l'ouverture et au changement de format
+  // Ajuster automatiquement le zoom en respectant l'échelle visuelle de chaque format
   useEffect(() => {
     if (viewport.width <= 0 || viewport.height <= 0) return
     if (lastAppliedFitRef.current === fitTrigger) return
 
     lastAppliedFitRef.current = fitTrigger
+    const isCompactLogo = canvasWidth <= 850 && canvasHeight <= 850
+    const isSquareSocial =
+      !isCompactLogo && Math.abs(canvasWidth - canvasHeight) <= 40
+
+    const scaleAllowance = isCompactLogo
+      ? 0.68
+      : isSquareSocial
+        ? 0.86
+        : 0.94
+
     const fit = Math.min(
-      (viewport.width - 120) / canvasWidth,
-      (viewport.height - 132) / canvasHeight,
+      ((viewport.width - 104) * scaleAllowance) / canvasWidth,
+      ((viewport.height - 124) * scaleAllowance) / canvasHeight,
     )
     const clampedFit = Math.min(
-      0.9,
+      0.92,
       Math.max(0.16, Math.floor(fit * 100) / 100),
     )
     setZoom(clampedFit)
@@ -486,7 +497,7 @@ export function EditorCanvas() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('styles')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Palette className="w-3.5 h-3.5 text-[#0071E3]" />
                   <span>Thèmes</span>
@@ -496,7 +507,7 @@ export function EditorCanvas() {
 
                 <label
                   title="Couleur de fond"
-                  className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[12px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[12px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <span
                     className="w-4 h-4 rounded-full ring-1 ring-black/15 shrink-0"
@@ -522,7 +533,7 @@ export function EditorCanvas() {
                 <button
                   type="button"
                   onClick={addPage}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[12px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[12px] font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Plus className="w-3.5 h-3.5 text-[#86868B]" />
                   <span>Nouvelle page</span>
@@ -1047,6 +1058,26 @@ export function EditorCanvas() {
               </Layer>
             </Stage>
 
+            {/* Étiquette discrète de format & dimensions juste au-dessus du plan de travail */}
+            <div
+              style={{
+                position: 'absolute',
+                left: `${offsetX}px`,
+                top: `${Math.max(6, offsetY - 22)}px`,
+              }}
+              className="text-[11px] font-medium text-[#86868B] pointer-events-none select-none flex items-center gap-1.5"
+            >
+              <span>
+                {FORMAT_PRESETS.find(
+                  (f) => f.width === canvasWidth && f.height === canvasHeight,
+                )?.label ?? 'Format sur mesure'}
+              </span>
+              <span>·</span>
+              <span className="tabular-nums">
+                {canvasWidth} × {canvasHeight} px
+              </span>
+            </div>
+
             {/* Éditeur de texte inline au double-clic */}
             {editingTextElement && (
               <textarea
@@ -1087,10 +1118,10 @@ export function EditorCanvas() {
         </div>
       </div>
 
-      {/* BARRE INFÉRIEURE : VIGNETTES DE PAGES / SCÈNES + CONTRÔLES DE ZOOM (Inspiration Canva × Adobe Express) */}
+      {/* BARRE INFÉRIEURE : VIGNETTES DE PAGES / SCÈNES PROPORTIONNELLES + ZOOM */}
       <footer
         id="pages-filmstrip-bar"
-        className="h-[60px] bg-white/90 backdrop-blur-xl border-t border-black/[0.06] px-4 flex items-center justify-between gap-4 shrink-0 z-20 select-none"
+        className="h-[62px] bg-white/90 backdrop-blur-xl border-t border-black/[0.06] px-4 flex items-center justify-between gap-4 shrink-0 z-20 select-none"
       >
         {/* Vignettes des pages */}
         <div className="flex items-center gap-2 overflow-x-auto studio-scroll py-1 min-w-0">
@@ -1106,13 +1137,15 @@ export function EditorCanvas() {
                     : 'bg-[#F5F5F7] border-transparent hover:border-black/15 text-[#1D1D1F]'
                 }`}
               >
-                <span
-                  className="w-7 h-5 rounded-[5px] ring-1 ring-black/12 shrink-0"
-                  style={{
-                    background: page.canvasGradient?.enabled
-                      ? `linear-gradient(${page.canvasGradient.angle}deg, ${page.canvasGradient.from}, ${page.canvasGradient.to})`
-                      : page.canvasBackground,
-                  }}
+                <ArtboardPreview
+                  width={canvasWidth}
+                  height={canvasHeight}
+                  background={page.canvasBackground}
+                  gradient={page.canvasGradient}
+                  elements={page.elements}
+                  maxWidth={42}
+                  maxHeight={26}
+                  className="rounded-[4px] ring-1 ring-black/12"
                 />
                 <span className="text-[11.5px] font-semibold tabular-nums whitespace-nowrap">
                   Page {index + 1}
