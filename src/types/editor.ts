@@ -1,9 +1,17 @@
 export const DEFAULT_ARTBOARD_WIDTH = 1080
 export const DEFAULT_ARTBOARD_HEIGHT = 1080
 
-export type ElementType = 'text' | 'rect' | 'circle' | 'image'
+export type AppViewMode = 'home' | 'editor' | 'present'
 
-export type SidebarTab = 'templates' | 'text' | 'shapes' | 'uploads'
+export type ElementType = 'text' | 'rect' | 'circle' | 'image' | 'path'
+
+export type SidebarTab =
+  | 'templates'
+  | 'styles'
+  | 'text'
+  | 'shapes'
+  | 'backgrounds'
+  | 'uploads'
 
 export type TemplateCategory =
   | 'all'
@@ -12,10 +20,33 @@ export type TemplateCategory =
   | 'insta-story'
   | 'logo'
   | 'poster'
+  | 'youtube'
 
 export type TextAlign = 'left' | 'center' | 'right'
 export type FontWeight = 'normal' | 'bold'
 export type FontStyle = 'normal' | 'italic'
+
+export type AlignTarget =
+  | 'left'
+  | 'center-h'
+  | 'right'
+  | 'top'
+  | 'center-v'
+  | 'bottom'
+
+export type ExportFormat = 'png' | 'png-transparent' | 'jpg'
+
+export interface ExportOptions {
+  format: ExportFormat
+  pixelRatio?: number
+}
+
+export interface CanvasGradient {
+  enabled: boolean
+  from: string
+  to: string
+  angle: number
+}
 
 export interface BaseElement {
   id: string
@@ -28,6 +59,13 @@ export interface BaseElement {
   rotation: number
   opacity: number
   fill: string
+  locked?: boolean
+  stroke?: string
+  strokeWidth?: number
+  shadowEnabled?: boolean
+  shadowColor?: string
+  shadowBlur?: number
+  shadowOffsetY?: number
 }
 
 export interface TextElement extends BaseElement {
@@ -44,20 +82,23 @@ export interface TextElement extends BaseElement {
 export interface RectElement extends BaseElement {
   type: 'rect'
   cornerRadius: number
-  stroke?: string
-  strokeWidth?: number
 }
 
 export interface CircleElement extends BaseElement {
   type: 'circle'
   radius: number
-  stroke?: string
-  strokeWidth?: number
 }
 
 export interface ImageElement extends BaseElement {
   type: 'image'
   src: string
+  cornerRadius?: number
+}
+
+export interface PathElement extends BaseElement {
+  type: 'path'
+  data: string
+  viewBoxSize: number
 }
 
 export type CanvasElement =
@@ -65,17 +106,27 @@ export type CanvasElement =
   | RectElement
   | CircleElement
   | ImageElement
+  | PathElement
 
 export type ElementUpdates = Partial<
   Omit<TextElement, 'id' | 'type'> &
     Omit<RectElement, 'id' | 'type'> &
     Omit<CircleElement, 'id' | 'type'> &
-    Omit<ImageElement, 'id' | 'type'>
+    Omit<ImageElement, 'id' | 'type'> &
+    Omit<PathElement, 'id' | 'type'>
 >
 
-export interface HistorySnapshot {
-  elements: CanvasElement[]
+export interface CanvasPage {
+  id: string
+  title: string
   canvasBackground: string
+  canvasGradient?: CanvasGradient
+  elements: CanvasElement[]
+}
+
+export interface HistorySnapshot {
+  pages: CanvasPage[]
+  activePageId: string
   canvasWidth: number
   canvasHeight: number
 }
@@ -95,6 +146,35 @@ export interface FormatPreset {
   category: Exclude<TemplateCategory, 'all'>
   width: number
   height: number
+  accent: string
+}
+
+export interface DesignTheme {
+  id: string
+  name: string
+  background: string
+  surface: string
+  primary: string
+  secondary: string
+  textDark: string
+  headingFont: string
+  bodyFont: string
+}
+
+export interface VectorSticker {
+  id: string
+  name: string
+  data: string
+  viewBoxSize: number
+  defaultFill: string
+}
+
+export interface GradientPreset {
+  id: string
+  name: string
+  from: string
+  to: string
+  angle: number
 }
 
 export interface DesignTemplate {
@@ -106,10 +186,22 @@ export interface DesignTemplate {
   width: number
   height: number
   canvasBackground: string
+  canvasGradient?: CanvasGradient
   accentColor: string
   secondaryColor?: string
   previewHeadline: string
   elements: CanvasElement[]
+}
+
+export interface SavedProject {
+  id: string
+  title: string
+  updatedAt: number
+  canvasWidth: number
+  canvasHeight: number
+  pages: CanvasPage[]
+  previewBackground: string
+  previewAccent: string
 }
 
 export type TextPresetKind = 'heading' | 'subheading' | 'body'
@@ -123,13 +215,26 @@ export type ShapePresetKind =
   | 'frame'
 
 export interface EditorStoreState {
+  appView: AppViewMode
+  currentProjectId: string
   projectTitle: string
+  savedProjects: SavedProject[]
+  lastSavedAt: number | null
+
   canvasWidth: number
   canvasHeight: number
+  pages: CanvasPage[]
+  activePageId: string
+
+  // Sélecteurs de commodité synchronisés avec la page active
   canvasBackground: string
+  canvasGradient: CanvasGradient | undefined
   elements: CanvasElement[]
+
   selectedId: string | null
   editingTextId: string | null
+  clipboard: CanvasElement | null
+
   activeTab: SidebarTab
   selectedCategory: TemplateCategory
   zoom: number
@@ -141,11 +246,32 @@ export interface EditorStoreState {
   lastCoalesceKey: string | null
   lastCoalesceTime: number
 
-  exportHandler: (() => void) | null
+  exportHandler: ((options: ExportOptions) => void) | null
 
+  // Navigation & Projets
+  setAppView: (view: AppViewMode) => void
+  createBlankProject: (width: number, height: number, title?: string) => void
+  startProjectFromTemplate: (template: DesignTemplate) => void
+  openSavedProject: (projectId: string) => void
+  deleteSavedProject: (projectId: string) => void
+  duplicateSavedProject: (projectId: string) => void
+  exportProjectJson: () => void
+  importProjectJson: (jsonText: string) => boolean
+
+  // Document & Pages
   setProjectTitle: (title: string) => void
   setCanvasBackground: (color: string, coalesceKey?: string) => void
-  setCanvasSize: (width: number, height: number) => void
+  setCanvasGradient: (gradient: CanvasGradient | undefined) => void
+  setCanvasSize: (width: number, height: number, magicResize?: boolean) => void
+  applyTheme: (theme: DesignTheme) => void
+
+  addPage: () => void
+  duplicatePage: (pageId: string) => void
+  deletePage: (pageId: string) => void
+  selectPage: (pageId: string) => void
+  movePage: (pageId: string, direction: 'left' | 'right') => void
+
+  // Barre latérale & Zoom
   setActiveTab: (tab: SidebarTab) => void
   setSelectedCategory: (category: TemplateCategory) => void
   setZoom: (zoom: number) => void
@@ -154,12 +280,17 @@ export interface EditorStoreState {
   resetZoom: (fitZoom?: number) => void
   requestFitZoom: () => void
 
+  // Sélection & Presse-papiers
   selectElement: (id: string | null) => void
   setEditingTextId: (id: string | null) => void
+  copySelected: () => void
+  pasteClipboard: () => void
 
-  addText: (preset: TextPresetKind) => string
+  // Ajout d'éléments
+  addText: (preset: TextPresetKind, customFont?: string) => string
   addTextPairing: (pairing: TextPairingKind) => void
   addShape: (preset: ShapePresetKind) => string
+  addSticker: (sticker: VectorSticker) => string
   addImageFromDataUrl: (
     src: string,
     name: string,
@@ -168,11 +299,14 @@ export interface EditorStoreState {
   ) => string
   insertUploadedAsset: (asset: UploadedAsset) => string
 
+  // Modification & Alignement
   updateElement: (
     id: string,
     updates: ElementUpdates,
     options?: { recordHistory?: boolean; coalesceKey?: string },
   ) => void
+  toggleLockElement: (id: string) => void
+  alignElement: (id: string, target: AlignTarget) => void
   deleteElement: (id: string) => void
   deleteSelected: () => void
   duplicateElement: (id: string) => void
@@ -187,6 +321,6 @@ export interface EditorStoreState {
   undo: () => void
   redo: () => void
 
-  registerExportHandler: (handler: (() => void) | null) => void
-  triggerExportPng: () => void
+  registerExportHandler: (handler: ((options: ExportOptions) => void) | null) => void
+  triggerExport: (options?: ExportOptions) => void
 }
