@@ -10,6 +10,10 @@ import {
   Text as KonvaText,
 } from 'react-konva'
 import { useEditorStore } from '../../store/useEditorStore'
+import {
+  buildRoundedPolygonPath,
+  computeLineGeometry,
+} from '../../utils/shapeGeometry'
 import { CanvasImageNode } from './CanvasImageNode'
 
 export function PresentationModal() {
@@ -226,6 +230,63 @@ export function PresentationModal() {
                       opacity={el.opacity}
                       listening={false}
                     />
+                  )
+                }
+                if (el.type === 'polygon') {
+                  const polyPath = buildRoundedPolygonPath(
+                    el.polygonKind,
+                    el.width,
+                    el.height,
+                    el.cornerRadius,
+                  )
+                  return (
+                    <KonvaPath
+                      key={el.id}
+                      x={el.x}
+                      y={el.y}
+                      data={polyPath}
+                      fill={el.fill}
+                      stroke={el.strokeWidth ? el.stroke : undefined}
+                      strokeWidth={el.strokeWidth}
+                      shadowEnabled={Boolean(el.shadowEnabled)}
+                      shadowColor={el.shadowColor ?? 'rgba(0,0,0,0.22)'}
+                      shadowBlur={el.shadowBlur ?? 24}
+                      shadowOffsetY={el.shadowOffsetY ?? 8}
+                      rotation={el.rotation}
+                      opacity={el.opacity}
+                      listening={false}
+                    />
+                  )
+                }
+                if (el.type === 'line') {
+                  const geo = computeLineGeometry(el)
+                  return (
+                    <Group
+                      key={el.id}
+                      x={el.x}
+                      y={el.y}
+                      rotation={el.rotation}
+                      opacity={el.opacity}
+                      listening={false}
+                    >
+                      <KonvaPath
+                        data={geo.shaftPath}
+                        stroke={el.fill}
+                        strokeWidth={el.lineThickness}
+                        lineCap="round"
+                        lineJoin="round"
+                        dash={geo.dashArray}
+                      />
+                      {geo.arrowHeadsPath && (
+                        <KonvaPath
+                          data={geo.arrowHeadsPath}
+                          stroke={el.fill}
+                          strokeWidth={el.lineThickness}
+                          lineCap="round"
+                          lineJoin="round"
+                        />
+                      )}
+                    </Group>
                   )
                 }
                 if (el.type === 'image') {

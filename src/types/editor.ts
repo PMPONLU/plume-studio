@@ -3,7 +3,14 @@ export const DEFAULT_ARTBOARD_HEIGHT = 1080
 
 export type AppViewMode = 'home' | 'editor' | 'present'
 
-export type ElementType = 'text' | 'rect' | 'circle' | 'image' | 'path'
+export type ElementType =
+  | 'text'
+  | 'rect'
+  | 'circle'
+  | 'image'
+  | 'path'
+  | 'polygon'
+  | 'line'
 
 export type SidebarTab =
   | 'templates'
@@ -16,6 +23,7 @@ export type SidebarTab =
 export type TemplateCategory =
   | 'all'
   | 'presentation'
+  | 'cv-document'
   | 'social-square'
   | 'story-vertical'
   | 'logo'
@@ -25,6 +33,24 @@ export type TemplateCategory =
 export type TextAlign = 'left' | 'center' | 'right'
 export type FontWeight = 'normal' | 'bold'
 export type FontStyle = 'normal' | 'italic'
+
+export type PolygonKind =
+  | 'triangle'
+  | 'right-triangle'
+  | 'diamond'
+  | 'pentagon'
+  | 'hexagon'
+  | 'octagon'
+  | 'star-5'
+  | 'star-4'
+  | 'star-8'
+  | 'parallelogram'
+  | 'trapezoid'
+  | 'chevron'
+  | 'block-arrow'
+  | 'cross'
+
+export type LineDashStyle = 'solid' | 'dashed' | 'dotted'
 
 export type AlignTarget =
   | 'left'
@@ -101,19 +127,39 @@ export interface PathElement extends BaseElement {
   viewBoxSize: number
 }
 
+export interface PolygonElement extends BaseElement {
+  type: 'polygon'
+  polygonKind: PolygonKind
+  cornerRadius: number
+}
+
+export interface LineElement extends BaseElement {
+  type: 'line'
+  lineThickness: number
+  curve: number
+  arrowStart: boolean
+  arrowEnd: boolean
+  arrowSize: number
+  dashStyle: LineDashStyle
+}
+
 export type CanvasElement =
   | TextElement
   | RectElement
   | CircleElement
   | ImageElement
   | PathElement
+  | PolygonElement
+  | LineElement
 
 export type ElementUpdates = Partial<
   Omit<TextElement, 'id' | 'type'> &
     Omit<RectElement, 'id' | 'type'> &
     Omit<CircleElement, 'id' | 'type'> &
     Omit<ImageElement, 'id' | 'type'> &
-    Omit<PathElement, 'id' | 'type'>
+    Omit<PathElement, 'id' | 'type'> &
+    Omit<PolygonElement, 'id' | 'type'> &
+    Omit<LineElement, 'id' | 'type'>
 >
 
 export interface CanvasPage {
@@ -212,8 +258,15 @@ export type ShapePresetKind =
   | 'rounded-rect'
   | 'circle'
   | 'pill'
-  | 'line'
   | 'frame'
+  | 'arch'
+  | 'line'
+  | 'curved-line'
+  | 'dashed-line'
+  | 'arrow-right'
+  | 'curved-arrow'
+  | 'double-arrow'
+  | PolygonKind
 
 export interface EditorStoreState {
   appView: AppViewMode

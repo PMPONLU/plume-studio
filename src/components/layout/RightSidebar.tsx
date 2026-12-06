@@ -16,6 +16,7 @@ import {
   Image as ImageIcon,
   Italic,
   Lock,
+  Minus,
   Sparkles,
   Square,
   Trash2,
@@ -30,6 +31,7 @@ import {
 } from '../../constants/templates'
 import { useEditorStore } from '../../store/useEditorStore'
 import type { AlignTarget, CanvasElement, TextAlign } from '../../types/editor'
+import { getMaxPolygonCornerRadius } from '../../utils/shapeGeometry'
 
 function LayerTypeIcon({ element }: { element: CanvasElement }) {
   if (element.type === 'text')
@@ -38,7 +40,9 @@ function LayerTypeIcon({ element }: { element: CanvasElement }) {
     return <Circle className="w-3.5 h-3.5 text-[#86868B] shrink-0" />
   if (element.type === 'image')
     return <ImageIcon className="w-3.5 h-3.5 text-[#86868B] shrink-0" />
-  if (element.type === 'path')
+  if (element.type === 'line')
+    return <Minus className="w-3.5 h-3.5 text-[#86868B] shrink-0" />
+  if (element.type === 'path' || element.type === 'polygon')
     return <Sparkles className="w-3.5 h-3.5 text-[#86868B] shrink-0" />
   return <Square className="w-3.5 h-3.5 text-[#86868B] shrink-0" />
 }
@@ -667,41 +671,289 @@ export function RightSidebar() {
                       </div>
                     )}
 
-                    {/* COINS ARRONDIS (RECTANGLE OU IMAGE) */}
+                    {/* COINS ARRONDIS (RECTANGLE, POLYGONE OU IMAGE) */}
                     {(selectedElement.type === 'rect' ||
-                      selectedElement.type === 'image') && (
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <label
-                            htmlFor="prop-corner-radius"
-                            className="text-[12px] font-semibold text-[#1D1D1F]"
-                          >
-                            Arrondi des angles
-                          </label>
-                          <span className="text-[12px] font-medium tabular-nums text-[#86868B]">
-                            {selectedElement.cornerRadius ?? 0} px
-                          </span>
+                      selectedElement.type === 'polygon' ||
+                      selectedElement.type === 'image') &&
+                      (() => {
+                        const maxRadius =
+                          selectedElement.type === 'polygon'
+                            ? getMaxPolygonCornerRadius(
+                                selectedElement.polygonKind,
+                                selectedElement.width,
+                                selectedElement.height,
+                              )
+                            : Math.round(
+                                Math.min(
+                                  selectedElement.width,
+                                  selectedElement.height,
+                                ) / 2,
+                              )
+                        const curRadius = selectedElement.cornerRadius ?? 0
+                        return (
+                          <div>
+                            <div className="flex items-center justify-between mb-2">
+                              <label
+                                htmlFor="prop-corner-radius"
+                                className="text-[12px] font-semibold text-[#1D1D1F]"
+                              >
+                                Arrondi des angles
+                              </label>
+                              <span className="text-[12px] font-medium tabular-nums text-[#86868B]">
+                                {curRadius} px
+                              </span>
+                            </div>
+                            <input
+                              id="prop-corner-radius"
+                              type="range"
+                              min={0}
+                              max={maxRadius}
+                              value={Math.min(curRadius, maxRadius)}
+                              onChange={(e) =>
+                                updateElement(
+                                  selectedElement.id,
+                                  { cornerRadius: Number(e.target.value) },
+                                  { coalesceKey: `radius:${selectedElement.id}` },
+                                )
+                              }
+                              className="w-full studio-range mb-2"
+                            />
+                            <div className="grid grid-cols-4 gap-1">
+                              {[
+                                { lbl: 'Net', val: 0 },
+                                { lbl: 'Doux', val: Math.min(maxRadius, 16) },
+                                { lbl: 'Rond', val: Math.min(maxRadius, 42) },
+                                { lbl: 'Max', val: maxRadius },
+                              ].map((preset) => (
+                                <button
+                                  key={preset.lbl}
+                                  type="button"
+                                  onClick={() =>
+                                    updateElement(selectedElement.id, {
+                                      cornerRadius: preset.val,
+                                    })
+                                  }
+                                  className={`py-1 rounded-lg text-[10.5px] font-medium cursor-pointer transition-colors ${
+                                    curRadius === preset.val
+                                      ? 'bg-[#1D1D1F] text-white'
+                                      : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#EBEBF0]'
+                                  }`}
+                                >
+                                  {preset.lbl}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )
+                      })()}
+
+                    {/* CONTRÔLES DÉDIÉS : LIGNES COURBABLES & FLÈCHES */}
+                    {selectedElement.type === 'line' && (
+                      <div className="p-3 rounded-2xl bg-[#F5F5F7] space-y-3.5">
+                        {/* Courbure de la ligne */}
+                        <div>
+                          <div className="flex items-center justify-between mb-1.5">
+                            <label
+                              htmlFor="prop-line-curve"
+                              className="text-[12px] font-semibold text-[#1D1D1F]"
+                            >
+                              Courbure de la ligne
+                            </label>
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-[11.5px] font-medium tabular-nums text-[#86868B]">
+                                {selectedElement.curve} px
+                              </span>
+                              {selectedElement.curve !== 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateElement(selectedElement.id, {
+                                      curve: 0,
+                                    })
+                                  }
+                                  className="text-[10px] px-1.5 py-0.5 rounded bg-white text-[#0071E3] font-medium cursor-pointer"
+                                >
+                                  Droite
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                          <input
+                            id="prop-line-curve"
+                            type="range"
+                            min={-260}
+                            max={260}
+                            value={selectedElement.curve}
+                            onChange={(e) => {
+                              const nextCurve = Number(e.target.value)
+                              const neededH = Math.max(
+                                selectedElement.height,
+                                Math.abs(nextCurve) + 90,
+                              )
+                              updateElement(
+                                selectedElement.id,
+                                { curve: nextCurve, height: neededH },
+                                { coalesceKey: `curve:${selectedElement.id}` },
+                              )
+                            }}
+                            className="w-full studio-range"
+                          />
                         </div>
-                        <input
-                          id="prop-corner-radius"
-                          type="range"
-                          min={0}
-                          max={Math.round(
-                            Math.min(
-                              selectedElement.width,
-                              selectedElement.height,
-                            ) / 2,
-                          )}
-                          value={selectedElement.cornerRadius ?? 0}
-                          onChange={(e) =>
-                            updateElement(
-                              selectedElement.id,
-                              { cornerRadius: Number(e.target.value) },
-                              { coalesceKey: `radius:${selectedElement.id}` },
-                            )
-                          }
-                          className="w-full studio-range"
-                        />
+
+                        {/* Longueur rapide */}
+                        <div>
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-[11.5px] font-medium text-[#1D1D1F]">
+                              Longueur / Envergure
+                            </span>
+                            <span className="text-[11.5px] tabular-nums text-[#86868B]">
+                              {selectedElement.width} px
+                            </span>
+                          </div>
+                          <input
+                            id="prop-line-width"
+                            type="range"
+                            min={60}
+                            max={1600}
+                            value={selectedElement.width}
+                            onChange={(e) =>
+                              updateElement(
+                                selectedElement.id,
+                                { width: Number(e.target.value) },
+                                { coalesceKey: `lw:${selectedElement.id}` },
+                              )
+                            }
+                            className="w-full studio-range"
+                          />
+                        </div>
+
+                        {/* Épaisseur du trait */}
+                        <div>
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-[11.5px] font-medium text-[#1D1D1F]">
+                              Épaisseur du trait
+                            </span>
+                            <span className="text-[11.5px] tabular-nums text-[#86868B]">
+                              {selectedElement.lineThickness} px
+                            </span>
+                          </div>
+                          <input
+                            id="prop-line-thickness"
+                            type="range"
+                            min={2}
+                            max={28}
+                            value={selectedElement.lineThickness}
+                            onChange={(e) =>
+                              updateElement(
+                                selectedElement.id,
+                                { lineThickness: Number(e.target.value) },
+                                { coalesceKey: `lt:${selectedElement.id}` },
+                              )
+                            }
+                            className="w-full studio-range"
+                          />
+                        </div>
+
+                        {/* Pointes de flèche */}
+                        <div>
+                          <span className="block text-[11.5px] font-medium text-[#1D1D1F] mb-1.5">
+                            Pointes de flèche
+                          </span>
+                          <div className="grid grid-cols-4 gap-1 bg-white p-1 rounded-xl">
+                            {[
+                              { lbl: 'Sans', s: false, e: false },
+                              { lbl: 'Fin →', s: false, e: true },
+                              { lbl: '← Déb.', s: true, e: false },
+                              { lbl: '↔ Dbl', s: true, e: true },
+                            ].map((opt) => {
+                              const active =
+                                selectedElement.arrowStart === opt.s &&
+                                selectedElement.arrowEnd === opt.e
+                              return (
+                                <button
+                                  key={opt.lbl}
+                                  type="button"
+                                  onClick={() =>
+                                    updateElement(selectedElement.id, {
+                                      arrowStart: opt.s,
+                                      arrowEnd: opt.e,
+                                    })
+                                  }
+                                  className={`py-1 rounded-lg text-[10.5px] font-semibold cursor-pointer transition-colors ${
+                                    active
+                                      ? 'bg-[#1D1D1F] text-white'
+                                      : 'text-[#86868B] hover:text-[#1D1D1F]'
+                                  }`}
+                                >
+                                  {opt.lbl}
+                                </button>
+                              )
+                            })}
+                          </div>
+                        </div>
+
+                        {/* Taille de la pointe (flèche agrandissable) */}
+                        {(selectedElement.arrowStart ||
+                          selectedElement.arrowEnd) && (
+                          <div>
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-[11.5px] font-medium text-[#1D1D1F]">
+                                Taille de la pointe
+                              </span>
+                              <span className="text-[11.5px] tabular-nums text-[#86868B]">
+                                {selectedElement.arrowSize} px
+                              </span>
+                            </div>
+                            <input
+                              id="prop-arrow-size"
+                              type="range"
+                              min={10}
+                              max={72}
+                              value={selectedElement.arrowSize}
+                              onChange={(e) =>
+                                updateElement(
+                                  selectedElement.id,
+                                  { arrowSize: Number(e.target.value) },
+                                  { coalesceKey: `as:${selectedElement.id}` },
+                                )
+                              }
+                              className="w-full studio-range"
+                            />
+                          </div>
+                        )}
+
+                        {/* Style de ligne : Continu / Tirets / Pointillés */}
+                        <div>
+                          <span className="block text-[11.5px] font-medium text-[#1D1D1F] mb-1.5">
+                            Style du tracé
+                          </span>
+                          <div className="grid grid-cols-3 gap-1 bg-white p-1 rounded-xl">
+                            {(
+                              [
+                                { id: 'solid', lbl: 'Continu' },
+                                { id: 'dashed', lbl: 'Tirets' },
+                                { id: 'dotted', lbl: 'Points' },
+                              ] as const
+                            ).map((d) => (
+                              <button
+                                key={d.id}
+                                type="button"
+                                onClick={() =>
+                                  updateElement(selectedElement.id, {
+                                    dashStyle: d.id,
+                                  })
+                                }
+                                className={`py-1 rounded-lg text-[10.5px] font-medium cursor-pointer transition-colors ${
+                                  selectedElement.dashStyle === d.id
+                                    ? 'bg-[#1D1D1F] text-white'
+                                    : 'text-[#86868B] hover:text-[#1D1D1F]'
+                                }`}
+                              >
+                                {d.lbl}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
                       </div>
                     )}
 
@@ -793,8 +1045,9 @@ export function RightSidebar() {
                       </div>
                     )}
 
-                    {/* CONTOUR / BORDURE (Formes, Icônes & Images) */}
-                    {selectedElement.type !== 'text' && (
+                    {/* CONTOUR / BORDURE (Formes, Polygones, Icônes & Images — hors Lignes) */}
+                    {selectedElement.type !== 'text' &&
+                      selectedElement.type !== 'line' && (
                       <div>
                         <div className="flex items-center justify-between mb-2">
                           <span className="text-[12px] font-semibold text-[#1D1D1F]">

@@ -7,6 +7,10 @@ import type {
   VectorSticker,
 } from '../types/editor'
 import {
+  ATS_CV_TEMPLATES,
+  ORGANIC_STRATEGY_DECK,
+} from './campusAndCvTemplates'
+import {
   EDITORIAL_PRESENTATION_TEMPLATES,
   EDITORIAL_STORY_TEMPLATES,
 } from './editorialTemplates'
@@ -45,6 +49,7 @@ export const TEMPLATE_CATEGORIES: {
 }[] = [
   { id: 'all', label: 'Tous' },
   { id: 'presentation', label: 'Présentation' },
+  { id: 'cv-document', label: 'CV & Doc A4' },
   { id: 'social-square', label: 'Post Carré' },
   { id: 'story-vertical', label: 'Story 9:16' },
   { id: 'logo', label: 'Logo' },
@@ -61,6 +66,15 @@ export const FORMAT_PRESETS: FormatPreset[] = [
     width: 1920,
     height: 1080,
     accent: '#0071E3',
+  },
+  {
+    id: 'fmt-cv-a4',
+    label: 'CV & Document A4',
+    shortLabel: 'CV / A4',
+    category: 'cv-document',
+    width: 1240,
+    height: 1754,
+    accent: '#4F46E5',
   },
   {
     id: 'fmt-social-square',
@@ -363,10 +377,110 @@ export const VECTOR_STICKERS: VectorSticker[] = [
     defaultFill: '#1D1D1F',
     data: 'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z',
   },
+  {
+    id: 'stk-blob-1',
+    name: 'Galet Organique',
+    viewBoxSize: 100,
+    defaultFill: '#4F46E5',
+    data: 'M54 6 C78 8 96 31 93 58 C90 85 65 96 40 94 C15 92 4 71 6 45 C8 19 30 4 54 6 Z',
+  },
+  {
+    id: 'stk-blob-2',
+    name: 'Nuage Fluide',
+    viewBoxSize: 100,
+    defaultFill: '#10B981',
+    data: 'M32 14 C52 4 82 14 91 36 C100 58 86 86 62 92 C38 98 10 84 6 58 C2 32 12 24 32 14 Z',
+  },
+  {
+    id: 'stk-wave',
+    name: 'Vague Douce',
+    viewBoxSize: 100,
+    defaultFill: '#0EA5E9',
+    data: 'M0 40 C25 10 45 70 72 35 C85 18 94 24 100 32 L100 100 L0 100 Z',
+  },
+  {
+    id: 'stk-arch',
+    name: 'Arche Pleine',
+    viewBoxSize: 100,
+    defaultFill: '#EA580C',
+    data: 'M10 100 L10 45 A40 40 0 0 1 90 45 L90 100 Z',
+  },
+  {
+    id: 'stk-ribbon',
+    name: 'Ruban Bannière',
+    viewBoxSize: 24,
+    defaultFill: '#E5192B',
+    data: 'M4 4h16l-2.5 6L20 16H4l2.5-6L4 4z',
+  },
+  {
+    id: 'stk-quote',
+    name: 'Guillemets',
+    viewBoxSize: 24,
+    defaultFill: '#4F46E5',
+    data: 'M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z',
+  },
+  {
+    id: 'stk-target',
+    name: 'Cible',
+    viewBoxSize: 24,
+    defaultFill: '#E11D48',
+    data: 'M12 2a10 10 0 1010 10A10 10 0 0012 2zm0 16a6 6 0 116-6 6 6 0 01-6 6zm0-9a3 3 0 103 3 3 3 0 00-3-3z',
+  },
+  {
+    id: 'stk-leaf',
+    name: 'Feuille Éco',
+    viewBoxSize: 24,
+    defaultFill: '#10B981',
+    data: 'M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z',
+  },
+  {
+    id: 'stk-bulb',
+    name: 'Idée',
+    viewBoxSize: 24,
+    defaultFill: '#F5A623',
+    data: 'M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z',
+  },
+  {
+    id: 'stk-rocket',
+    name: 'Lancement',
+    viewBoxSize: 24,
+    defaultFill: '#0071E3',
+    data: 'M12 2.5s4.5 2.04 4.5 10.5c0 2.49-1.04 5.57-1.6 7H9.1c-.56-1.43-1.6-4.51-1.6-7C7.5 4.54 12 2.5 12 2.5zm2 8.5a2 2 0 10-4 0 2 2 0 004 0zm-9 9l2.5-5.5c.34 1.6.94 3.44 1.5 4.7L5 20zm14 0l-4-.8c.56-1.26 1.16-3.1 1.5-4.7L19 20z',
+  },
+  {
+    id: 'stk-chart',
+    name: 'Croissance',
+    viewBoxSize: 24,
+    defaultFill: '#0D9488',
+    data: 'M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z',
+  },
+  {
+    id: 'stk-pin',
+    name: 'Lieu',
+    viewBoxSize: 24,
+    defaultFill: '#E5192B',
+    data: 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z',
+  },
+  {
+    id: 'stk-mail',
+    name: 'Courriel',
+    viewBoxSize: 24,
+    defaultFill: '#1D1D1F',
+    data: 'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z',
+  },
+  {
+    id: 'stk-grad-cap',
+    name: 'Formation',
+    viewBoxSize: 24,
+    defaultFill: '#311B56',
+    data: 'M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z',
+  },
 ]
 
 export const DESIGN_TEMPLATES: DesignTemplate[] = [
-  // 1. PRÉSENTATIONS 16:9 (1920 × 1080)
+  // 1. PRÉSENTATIONS 16:9 (1920 × 1080) & CV A4
+  ORGANIC_STRATEGY_DECK,
+  ...ATS_CV_TEMPLATES,
   ...EDITORIAL_PRESENTATION_TEMPLATES,
   {
     id: 'slide-pitch-deck',

@@ -3,6 +3,7 @@ import {
   Camera,
   Copy,
   Feather,
+  FileText,
   FileUp,
   FolderKanban,
   Home,
@@ -32,6 +33,7 @@ function FormatIcon({
   category: Exclude<TemplateCategory, 'all'>
 }) {
   if (category === 'presentation') return <Presentation className="w-4 h-4" />
+  if (category === 'cv-document') return <FileText className="w-4 h-4" />
   if (category === 'social-square') return <Camera className="w-4 h-4" />
   if (category === 'story-vertical') return <Smartphone className="w-4 h-4" />
   if (category === 'logo') return <Sparkles className="w-3.5 h-3.5" />

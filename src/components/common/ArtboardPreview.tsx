@@ -1,5 +1,9 @@
 import { useId } from 'react'
 import type { CanvasElement, CanvasGradient } from '../../types/editor'
+import {
+  buildRoundedPolygonPath,
+  computeLineGeometry,
+} from '../../utils/shapeGeometry'
 
 interface ArtboardPreviewProps {
   width: number
@@ -180,6 +184,60 @@ export function ArtboardPreview({
                   {el.text}
                 </div>
               </foreignObject>
+            )
+          }
+
+          if (el.type === 'polygon') {
+            const polyPath = buildRoundedPolygonPath(
+              el.polygonKind,
+              el.width,
+              el.height,
+              el.cornerRadius,
+            )
+            return (
+              <g
+                key={el.id}
+                opacity={el.opacity}
+                transform={`translate(${el.x}, ${el.y}) rotate(${el.rotation})`}
+              >
+                <path
+                  d={polyPath}
+                  fill={el.fill}
+                  stroke={el.strokeWidth ? el.stroke ?? '#1D1D1F' : undefined}
+                  strokeWidth={el.strokeWidth}
+                />
+              </g>
+            )
+          }
+
+          if (el.type === 'line') {
+            const geo = computeLineGeometry(el)
+            return (
+              <g
+                key={el.id}
+                opacity={el.opacity}
+                transform={`translate(${el.x}, ${el.y}) rotate(${el.rotation})`}
+              >
+                <path
+                  d={geo.shaftPath}
+                  fill="none"
+                  stroke={el.fill}
+                  strokeWidth={el.lineThickness}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeDasharray={geo.dashArray?.join(' ')}
+                />
+                {geo.arrowHeadsPath && (
+                  <path
+                    d={geo.arrowHeadsPath}
+                    fill="none"
+                    stroke={el.fill}
+                    strokeWidth={el.lineThickness}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                )}
+              </g>
             )
           }
 

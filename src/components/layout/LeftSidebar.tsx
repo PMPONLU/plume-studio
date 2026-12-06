@@ -23,6 +23,10 @@ import {
 } from '../../constants/templates'
 import { useEditorStore } from '../../store/useEditorStore'
 import type { DesignTemplate, SidebarTab } from '../../types/editor'
+import {
+  POLYGON_CATALOG,
+  buildRoundedPolygonPath,
+} from '../../utils/shapeGeometry'
 import { ArtboardPreview } from '../common/ArtboardPreview'
 
 const TABS: { id: SidebarTab; label: string; icon: typeof Type }[] = [
@@ -493,94 +497,212 @@ export function LeftSidebar() {
               </div>
             )}
 
-            {/* 4. ONGLET ÉLÉMENTS (Formes géométriques + Icônes vectorielles SVG) */}
+            {/* 4. ONGLET ÉLÉMENTS (Lignes courbables, Flèches, Formes à coins arrondissables & Symboles) */}
             {activeTab === 'shapes' && (
-              <div className="space-y-4">
+              <div className="space-y-5">
                 {!query && (
-                  <div>
-                    <div className="text-[11px] font-medium text-[#86868B] mb-2">
-                      Formes géométriques
+                  <>
+                    {/* LIGNES COURBABLES & FLÈCHES REDIMENSIONNABLES */}
+                    <div>
+                      <div className="text-[11px] font-medium text-[#86868B] mb-2">
+                        Lignes courbables & Flèches
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        <button
+                          id="add-line-btn"
+                          type="button"
+                          onClick={() => addShape('line')}
+                          className="p-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-1.5 transition-all cursor-pointer group"
+                        >
+                          <svg viewBox="0 0 48 28" className="w-10 h-6 group-hover:scale-105 transition-transform">
+                            <line x1="4" y1="14" x2="44" y2="14" stroke="#1D1D1F" strokeWidth="3.5" strokeLinecap="round" />
+                          </svg>
+                          <span className="text-[10px] font-medium text-[#1D1D1F]">
+                            Ligne
+                          </span>
+                        </button>
+
+                        <button
+                          id="add-curved-line-btn"
+                          type="button"
+                          onClick={() => addShape('curved-line')}
+                          className="p-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-1.5 transition-all cursor-pointer group"
+                        >
+                          <svg viewBox="0 0 48 28" className="w-10 h-6 group-hover:scale-105 transition-transform">
+                            <path d="M4 22 Q24 2 44 22" fill="none" stroke="#1D1D1F" strokeWidth="3.5" strokeLinecap="round" />
+                          </svg>
+                          <span className="text-[10px] font-medium text-[#1D1D1F]">
+                            Arc courbe
+                          </span>
+                        </button>
+
+                        <button
+                          id="add-dashed-line-btn"
+                          type="button"
+                          onClick={() => addShape('dashed-line')}
+                          className="p-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-1.5 transition-all cursor-pointer group"
+                        >
+                          <svg viewBox="0 0 48 28" className="w-10 h-6 group-hover:scale-105 transition-transform">
+                            <line x1="4" y1="14" x2="44" y2="14" stroke="#1D1D1F" strokeWidth="3.5" strokeDasharray="6 5" strokeLinecap="round" />
+                          </svg>
+                          <span className="text-[10px] font-medium text-[#1D1D1F]">
+                            Pointillés
+                          </span>
+                        </button>
+
+                        <button
+                          id="add-arrow-right-btn"
+                          type="button"
+                          onClick={() => addShape('arrow-right')}
+                          className="p-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-1.5 transition-all cursor-pointer group"
+                        >
+                          <svg viewBox="0 0 48 28" className="w-10 h-6 group-hover:scale-105 transition-transform">
+                            <path d="M5 14 L41 14 M32 6 L42 14 L32 22" fill="none" stroke="#0071E3" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                          <span className="text-[10px] font-medium text-[#1D1D1F]">
+                            Flèche →
+                          </span>
+                        </button>
+
+                        <button
+                          id="add-curved-arrow-btn"
+                          type="button"
+                          onClick={() => addShape('curved-arrow')}
+                          className="p-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-1.5 transition-all cursor-pointer group"
+                        >
+                          <svg viewBox="0 0 48 28" className="w-10 h-6 group-hover:scale-105 transition-transform">
+                            <path d="M5 22 Q24 2 42 19 M33 19 L42 19 L40 10" fill="none" stroke="#0071E3" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                          <span className="text-[10px] font-medium text-[#1D1D1F]">
+                            Flèche courbe
+                          </span>
+                        </button>
+
+                        <button
+                          id="add-double-arrow-btn"
+                          type="button"
+                          onClick={() => addShape('double-arrow')}
+                          className="p-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-1.5 transition-all cursor-pointer group"
+                        >
+                          <svg viewBox="0 0 48 28" className="w-10 h-6 group-hover:scale-105 transition-transform">
+                            <path d="M7 14 L41 14 M14 7 L6 14 L14 21 M34 7 L42 14 L34 21" fill="none" stroke="#4F46E5" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                          <span className="text-[10px] font-medium text-[#1D1D1F]">
+                            Double ↔
+                          </span>
+                        </button>
+                      </div>
                     </div>
-                    <div className="grid grid-cols-3 gap-2">
-                      <button
-                        id="add-rect-btn"
-                        type="button"
-                        onClick={() => addShape('rect')}
-                        className="p-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-2 transition-all cursor-pointer group"
-                      >
-                        <div className="w-8 h-8 bg-[#1D1D1F] group-hover:scale-105 transition-transform" />
-                        <span className="text-[10.5px] font-medium text-[#1D1D1F]">
-                          Carré
-                        </span>
-                      </button>
 
-                      <button
-                        id="add-rounded-rect-btn"
-                        type="button"
-                        onClick={() => addShape('rounded-rect')}
-                        className="p-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-2 transition-all cursor-pointer group"
-                      >
-                        <div className="w-9 h-8 rounded-lg bg-[#0071E3] group-hover:scale-105 transition-transform" />
-                        <span className="text-[10.5px] font-medium text-[#1D1D1F]">
-                          Arrondi
-                        </span>
-                      </button>
+                    {/* FORMES DE BASE & POLYGONES (COINS ARRONDISSABLES) */}
+                    <div>
+                      <div className="text-[11px] font-medium text-[#86868B] mb-2">
+                        Formes & Polygones (coins arrondissables)
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        <button
+                          id="add-rect-btn"
+                          type="button"
+                          onClick={() => addShape('rect')}
+                          className="p-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-1.5 transition-all cursor-pointer group"
+                        >
+                          <div className="w-7 h-7 bg-[#1D1D1F] group-hover:scale-105 transition-transform" />
+                          <span className="text-[10px] font-medium text-[#1D1D1F]">
+                            Carré
+                          </span>
+                        </button>
 
-                      <button
-                        id="add-circle-btn"
-                        type="button"
-                        onClick={() => addShape('circle')}
-                        className="p-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-2 transition-all cursor-pointer group"
-                      >
-                        <div className="w-8 h-8 rounded-full bg-[#0D9488] group-hover:scale-105 transition-transform" />
-                        <span className="text-[10.5px] font-medium text-[#1D1D1F]">
-                          Cercle
-                        </span>
-                      </button>
+                        <button
+                          id="add-rounded-rect-btn"
+                          type="button"
+                          onClick={() => addShape('rounded-rect')}
+                          className="p-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-1.5 transition-all cursor-pointer group"
+                        >
+                          <div className="w-8 h-7 rounded-lg bg-[#0071E3] group-hover:scale-105 transition-transform" />
+                          <span className="text-[10px] font-medium text-[#1D1D1F]">
+                            Arrondi
+                          </span>
+                        </button>
 
-                      <button
-                        id="add-pill-btn"
-                        type="button"
-                        onClick={() => addShape('pill')}
-                        className="p-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-2 transition-all cursor-pointer group"
-                      >
-                        <div className="w-10 h-5 my-1.5 rounded-full bg-[#1D1D1F] group-hover:scale-105 transition-transform" />
-                        <span className="text-[10.5px] font-medium text-[#1D1D1F]">
-                          Capsule
-                        </span>
-                      </button>
+                        <button
+                          id="add-circle-btn"
+                          type="button"
+                          onClick={() => addShape('circle')}
+                          className="p-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-1.5 transition-all cursor-pointer group"
+                        >
+                          <div className="w-7 h-7 rounded-full bg-[#0D9488] group-hover:scale-105 transition-transform" />
+                          <span className="text-[10px] font-medium text-[#1D1D1F]">
+                            Cercle
+                          </span>
+                        </button>
 
-                      <button
-                        id="add-frame-btn"
-                        type="button"
-                        onClick={() => addShape('frame')}
-                        className="p-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-2 transition-all cursor-pointer group"
-                      >
-                        <div className="w-9 h-8 rounded-lg bg-white border border-[#D2D2D7] shadow-2xs group-hover:scale-105 transition-transform" />
-                        <span className="text-[10.5px] font-medium text-[#1D1D1F]">
-                          Carte
-                        </span>
-                      </button>
+                        <button
+                          id="add-pill-btn"
+                          type="button"
+                          onClick={() => addShape('pill')}
+                          className="p-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-1.5 transition-all cursor-pointer group"
+                        >
+                          <div className="w-9 h-4 my-1.5 rounded-full bg-[#1D1D1F] group-hover:scale-105 transition-transform" />
+                          <span className="text-[10px] font-medium text-[#1D1D1F]">
+                            Capsule
+                          </span>
+                        </button>
 
-                      <button
-                        id="add-line-btn"
-                        type="button"
-                        onClick={() => addShape('line')}
-                        className="p-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-2 transition-all cursor-pointer group"
-                      >
-                        <div className="w-10 h-1 my-3.5 rounded-full bg-[#1D1D1F] group-hover:scale-105 transition-transform" />
-                        <span className="text-[10.5px] font-medium text-[#1D1D1F]">
-                          Ligne
-                        </span>
-                      </button>
+                        <button
+                          id="add-arch-btn"
+                          type="button"
+                          onClick={() => addShape('arch')}
+                          className="p-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-1.5 transition-all cursor-pointer group"
+                        >
+                          <div className="w-6 h-7 rounded-t-full rounded-b-sm bg-[#EA580C] group-hover:scale-105 transition-transform" />
+                          <span className="text-[10px] font-medium text-[#1D1D1F]">
+                            Arche
+                          </span>
+                        </button>
+
+                        <button
+                          id="add-frame-btn"
+                          type="button"
+                          onClick={() => addShape('frame')}
+                          className="p-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-1.5 transition-all cursor-pointer group"
+                        >
+                          <div className="w-8 h-7 rounded-lg bg-white border border-[#D2D2D7] shadow-2xs group-hover:scale-105 transition-transform" />
+                          <span className="text-[10px] font-medium text-[#1D1D1F]">
+                            Carte
+                          </span>
+                        </button>
+
+                        {POLYGON_CATALOG.map((polyItem) => (
+                          <button
+                            key={polyItem.kind}
+                            id={`add-poly-${polyItem.kind}-btn`}
+                            type="button"
+                            onClick={() => addShape(polyItem.kind)}
+                            className="p-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-1.5 transition-all cursor-pointer group"
+                          >
+                            <svg
+                              viewBox="0 0 40 40"
+                              className="w-7 h-7 group-hover:scale-105 transition-transform"
+                            >
+                              <path
+                                d={buildRoundedPolygonPath(polyItem.kind, 40, 40, 2)}
+                                fill={polyItem.defaultFill}
+                              />
+                            </svg>
+                            <span className="text-[10px] font-medium text-[#1D1D1F] truncate w-full text-center">
+                              {polyItem.label}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  </>
                 )}
 
-                {/* Stickers & Icônes vectorielles */}
+                {/* Stickers, Galets organiques & Icônes vectorielles */}
                 <div>
                   <div className="text-[11px] font-medium text-[#86868B] mb-2">
-                    Icônes & Symboles vectoriels
+                    Formes organiques & Icônes vectorielles
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     {filteredStickers.map((stk) => (
@@ -588,7 +710,7 @@ export function LeftSidebar() {
                         key={stk.id}
                         type="button"
                         onClick={() => addSticker(stk)}
-                        className="p-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-2 transition-all cursor-pointer group"
+                        className="p-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] flex flex-col items-center gap-1.5 transition-all cursor-pointer group"
                       >
                         <svg
                           viewBox={`0 0 ${stk.viewBoxSize} ${stk.viewBoxSize}`}

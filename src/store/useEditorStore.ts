@@ -10,6 +10,7 @@ import {
   type DesignTheme,
   type EditorStoreState,
   type HistorySnapshot,
+  type PolygonKind,
   type SavedProject,
   type ShapePresetKind,
   type TextPairingKind,
@@ -17,6 +18,7 @@ import {
   type UploadedAsset,
   type VectorSticker,
 } from '../types/editor'
+import { POLYGON_CATALOG } from '../utils/shapeGeometry'
 
 const MAX_HISTORY = 45
 const COALESCE_WINDOW_MS = 650
@@ -508,7 +510,7 @@ export const useEditorStore = create<EditorStoreState>((set, get) => {
                     fontSize: Math.max(12, Math.round(el.fontSize * uniform)),
                   }
                 }
-                if (el.type === 'rect') {
+                if (el.type === 'rect' || el.type === 'polygon') {
                   return {
                     ...el,
                     x: Math.round(el.x * scaleX),
@@ -516,6 +518,21 @@ export const useEditorStore = create<EditorStoreState>((set, get) => {
                     width: Math.max(16, Math.round(el.width * scaleX)),
                     height: Math.max(16, Math.round(el.height * scaleY)),
                     cornerRadius: Math.round(el.cornerRadius * uniform),
+                  }
+                }
+                if (el.type === 'line') {
+                  return {
+                    ...el,
+                    x: Math.round(el.x * scaleX),
+                    y: Math.round(el.y * scaleY),
+                    width: Math.max(24, Math.round(el.width * scaleX)),
+                    height: Math.max(24, Math.round(el.height * scaleY)),
+                    curve: Math.round(el.curve * scaleY),
+                    lineThickness: Math.max(
+                      2,
+                      Math.round(el.lineThickness * uniform),
+                    ),
+                    arrowSize: Math.max(10, Math.round(el.arrowSize * uniform)),
                   }
                 }
                 return {
@@ -1070,21 +1087,70 @@ export const useEditorStore = create<EditorStoreState>((set, get) => {
           opacity: 1,
           fill: '#1D1D1F',
         }
-      } else if (preset === 'line') {
-        const width = Math.max(200, Math.round(520 * baseScale))
-        const height = Math.max(4, Math.round(6 * baseScale))
+      } else if (
+        preset === 'line' ||
+        preset === 'curved-line' ||
+        preset === 'dashed-line' ||
+        preset === 'arrow-right' ||
+        preset === 'curved-arrow' ||
+        preset === 'double-arrow'
+      ) {
+        const width = Math.max(220, Math.round(480 * baseScale))
+        const isCurved = preset === 'curved-line' || preset === 'curved-arrow'
+        const curveAmount = isCurved ? Math.round(115 * baseScale) : 0
+        const height = Math.max(
+          90,
+          Math.round((isCurved ? 220 : 120) * baseScale),
+        )
+        const labelMap: Record<string, string> = {
+          line: 'Ligne modulable',
+          'curved-line': 'Ligne courbe',
+          'dashed-line': 'Ligne pointillée',
+          'arrow-right': 'Flèche directionnelle',
+          'curved-arrow': 'Flèche courbe',
+          'double-arrow': 'Double flèche',
+        }
         newElement = {
           id,
-          type: 'rect',
-          name: 'Ligne séparatrice',
+          type: 'line',
+          name: labelMap[preset] ?? 'Ligne',
           x: Math.round((canvasWidth - width) / 2 + offset),
           y: Math.round((canvasHeight - height) / 2 + offset),
           width,
           height,
-          cornerRadius: Math.round(height / 2),
           rotation: 0,
           opacity: 1,
-          fill: '#1D1D1F',
+          fill:
+            preset === 'arrow-right' || preset === 'curved-arrow'
+              ? '#0071E3'
+              : preset === 'double-arrow'
+                ? '#4F46E5'
+                : '#1D1D1F',
+          lineThickness: Math.max(4, Math.round(6 * baseScale)),
+          curve: curveAmount,
+          arrowStart: preset === 'double-arrow',
+          arrowEnd:
+            preset === 'arrow-right' ||
+            preset === 'curved-arrow' ||
+            preset === 'double-arrow',
+          arrowSize: Math.max(18, Math.round(28 * baseScale)),
+          dashStyle: preset === 'dashed-line' ? 'dashed' : 'solid',
+        }
+      } else if (preset === 'arch') {
+        const width = Math.max(150, Math.round(320 * baseScale))
+        const height = Math.max(200, Math.round(420 * baseScale))
+        newElement = {
+          id,
+          type: 'rect',
+          name: 'Arche douce',
+          x: Math.round((canvasWidth - width) / 2 + offset),
+          y: Math.round((canvasHeight - height) / 2 + offset),
+          width,
+          height,
+          cornerRadius: Math.round(width / 2),
+          rotation: 0,
+          opacity: 1,
+          fill: '#EA580C',
         }
       } else if (preset === 'frame') {
         const width = Math.max(180, Math.round(440 * baseScale))
@@ -1108,7 +1174,7 @@ export const useEditorStore = create<EditorStoreState>((set, get) => {
           shadowOffsetY: 8,
           shadowColor: 'rgba(0,0,0,0.08)',
         }
-      } else {
+      } else if (preset === 'rect') {
         const width = Math.max(140, Math.round(340 * baseScale))
         const height = Math.max(140, Math.round(340 * baseScale))
         newElement = {
@@ -1123,6 +1189,29 @@ export const useEditorStore = create<EditorStoreState>((set, get) => {
           rotation: 0,
           opacity: 1,
           fill: '#1D1D1F',
+        }
+      } else {
+        const polyMeta = POLYGON_CATALOG.find((p) => p.kind === preset)
+        const isWide =
+          preset === 'block-arrow' ||
+          preset === 'chevron' ||
+          preset === 'parallelogram' ||
+          preset === 'trapezoid'
+        const width = Math.max(140, Math.round((isWide ? 380 : 300) * baseScale))
+        const height = Math.max(110, Math.round((isWide ? 220 : 300) * baseScale))
+        newElement = {
+          id,
+          type: 'polygon',
+          polygonKind: preset as PolygonKind,
+          name: polyMeta?.label ?? 'Forme',
+          x: Math.round((canvasWidth - width) / 2 + offset),
+          y: Math.round((canvasHeight - height) / 2 + offset),
+          width,
+          height,
+          cornerRadius: 0,
+          rotation: 0,
+          opacity: 1,
+          fill: polyMeta?.defaultFill ?? '#0071E3',
         }
       }
 

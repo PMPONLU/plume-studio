@@ -39,6 +39,11 @@ import type {
   TextAlign,
   TextElement,
 } from '../../types/editor'
+import {
+  buildRoundedPolygonPath,
+  computeLineGeometry,
+  getMaxPolygonCornerRadius,
+} from '../../utils/shapeGeometry'
 import { ArtboardPreview } from '../common/ArtboardPreview'
 import { CanvasImageNode } from './CanvasImageNode'
 
@@ -448,7 +453,7 @@ export function EditorCanvas() {
 
   const enabledAnchors = useMemo(() => {
     if (!selectedElement || selectedElement.locked) return []
-    if (selectedElement.type === 'circle' || selectedElement.type === 'path') {
+    if (selectedElement.type === 'circle') {
       return ['top-left', 'top-right', 'bottom-left', 'bottom-right']
     }
     if (selectedElement.type === 'text') {
@@ -672,6 +677,106 @@ export function EditorCanvas() {
                         <AlignRight className="w-3.5 h-3.5" />
                       )}
                     </button>
+                  </>
+                )}
+
+                {/* Contrôle rapide Arrondi des coins (Rectangle, Polygone ou Image) */}
+                {(selectedElement.type === 'rect' ||
+                  selectedElement.type === 'polygon' ||
+                  selectedElement.type === 'image') &&
+                  !selectedElement.locked &&
+                  (() => {
+                    const maxR =
+                      selectedElement.type === 'polygon'
+                        ? getMaxPolygonCornerRadius(
+                            selectedElement.polygonKind,
+                            selectedElement.width,
+                            selectedElement.height,
+                          )
+                        : Math.round(
+                            Math.min(
+                              selectedElement.width,
+                              selectedElement.height,
+                            ) / 2,
+                          )
+                    return (
+                      <>
+                        <span className="w-px h-4 bg-black/[0.08] mx-1" />
+                        <div className="flex items-center gap-1.5 px-1.5 text-[11.5px]">
+                          <span className="text-[#86868B] font-medium whitespace-nowrap">
+                            Arrondi
+                          </span>
+                          <input
+                            type="range"
+                            min={0}
+                            max={maxR}
+                            value={Math.min(
+                              selectedElement.cornerRadius ?? 0,
+                              maxR,
+                            )}
+                            onChange={(e) =>
+                              updateElement(
+                                selectedElement.id,
+                                { cornerRadius: Number(e.target.value) },
+                                { coalesceKey: `qradius:${selectedElement.id}` },
+                              )
+                            }
+                            className="w-20 studio-range"
+                          />
+                          <span className="text-[11px] font-semibold tabular-nums text-[#1D1D1F] w-7 text-right">
+                            {selectedElement.cornerRadius ?? 0}
+                          </span>
+                        </div>
+                      </>
+                    )
+                  })()}
+
+                {/* Contrôle rapide Courbure & Flèche pour Lignes */}
+                {selectedElement.type === 'line' && !selectedElement.locked && (
+                  <>
+                    <span className="w-px h-4 bg-black/[0.08] mx-1" />
+                    <div className="flex items-center gap-1.5 px-1.5 text-[11.5px]">
+                      <span className="text-[#86868B] font-medium whitespace-nowrap">
+                        Courbure
+                      </span>
+                      <input
+                        type="range"
+                        min={-260}
+                        max={260}
+                        value={selectedElement.curve}
+                        onChange={(e) => {
+                          const nextC = Number(e.target.value)
+                          updateElement(
+                            selectedElement.id,
+                            {
+                              curve: nextC,
+                              height: Math.max(
+                                selectedElement.height,
+                                Math.abs(nextC) + 90,
+                              ),
+                            },
+                            { coalesceKey: `qcurve:${selectedElement.id}` },
+                          )
+                        }}
+                        className="w-20 studio-range"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateElement(selectedElement.id, {
+                            arrowEnd: !selectedElement.arrowEnd,
+                          })
+                        }
+                        title="Activer / désactiver la pointe de flèche"
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
+                          selectedElement.arrowEnd
+                            ? 'bg-[#0071E3] text-white'
+                            : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#EBEBF0]'
+                        }`}
+                      >
+                        Flèche →
+                      </button>
+                    </div>
                   </>
                 )}
 
@@ -981,6 +1086,110 @@ export function EditorCanvas() {
                         )
                       }
 
+                      if (el.type === 'polygon') {
+                        const polyPath = buildRoundedPolygonPath(
+                          el.polygonKind,
+                          el.width,
+                          el.height,
+                          el.cornerRadius,
+                        )
+                        return (
+                          <Group
+                            key={el.id}
+                            ref={registerNode}
+                            id={el.id}
+                            x={el.x}
+                            y={el.y}
+                            width={el.width}
+                            height={el.height}
+                            rotation={el.rotation}
+                            opacity={el.opacity}
+                            draggable={!el.locked}
+                            onClick={() => selectElement(el.id)}
+                            onTap={() => selectElement(el.id)}
+                            onDragStart={() => selectElement(el.id)}
+                            onDragMove={(e) => handleDragMove(el, e)}
+                            onDragEnd={(e) => handleDragEnd(el, e)}
+                            onTransformEnd={(e) => handleTransformEnd(el, e)}
+                          >
+                            <KonvaRect
+                              width={el.width}
+                              height={el.height}
+                              fill="#000000"
+                              opacity={0.001}
+                            />
+                            <KonvaPath
+                              data={polyPath}
+                              fill={el.fill}
+                              stroke={
+                                el.strokeWidth
+                                  ? el.stroke ?? '#1D1D1F'
+                                  : undefined
+                              }
+                              strokeWidth={el.strokeWidth ?? 0}
+                              shadowEnabled={Boolean(el.shadowEnabled)}
+                              shadowColor={el.shadowColor ?? 'rgba(0,0,0,0.22)'}
+                              shadowBlur={el.shadowBlur ?? 24}
+                              shadowOffsetY={el.shadowOffsetY ?? 8}
+                            />
+                          </Group>
+                        )
+                      }
+
+                      if (el.type === 'line') {
+                        const geo = computeLineGeometry(el)
+                        return (
+                          <Group
+                            key={el.id}
+                            ref={registerNode}
+                            id={el.id}
+                            x={el.x}
+                            y={el.y}
+                            width={el.width}
+                            height={el.height}
+                            rotation={el.rotation}
+                            opacity={el.opacity}
+                            draggable={!el.locked}
+                            onClick={() => selectElement(el.id)}
+                            onTap={() => selectElement(el.id)}
+                            onDragStart={() => selectElement(el.id)}
+                            onDragMove={(e) => handleDragMove(el, e)}
+                            onDragEnd={(e) => handleDragEnd(el, e)}
+                            onTransformEnd={(e) => handleTransformEnd(el, e)}
+                          >
+                            <KonvaRect
+                              width={el.width}
+                              height={el.height}
+                              fill="#000000"
+                              opacity={0.001}
+                            />
+                            <KonvaPath
+                              data={geo.shaftPath}
+                              stroke={el.fill}
+                              strokeWidth={el.lineThickness}
+                              lineCap="round"
+                              lineJoin="round"
+                              dash={geo.dashArray}
+                              hitStrokeWidth={28}
+                              shadowEnabled={Boolean(el.shadowEnabled)}
+                              shadowColor={el.shadowColor ?? 'rgba(0,0,0,0.22)'}
+                              shadowBlur={el.shadowBlur ?? 20}
+                              shadowOffsetY={el.shadowOffsetY ?? 6}
+                            />
+                            {geo.arrowHeadsPath && (
+                              <KonvaPath
+                                data={geo.arrowHeadsPath}
+                                stroke={el.fill}
+                                strokeWidth={el.lineThickness}
+                                lineCap="round"
+                                lineJoin="round"
+                                hitStrokeWidth={28}
+                              />
+                            )}
+                          </Group>
+                        )
+                      }
+
                       if (el.type === 'image') {
                         return (
                           <CanvasImageNode
@@ -1034,10 +1243,7 @@ export function EditorCanvas() {
                 <Transformer
                   ref={transformerRef}
                   enabledAnchors={enabledAnchors}
-                  keepRatio={
-                    selectedElement?.type === 'circle' ||
-                    selectedElement?.type === 'path'
-                  }
+                  keepRatio={selectedElement?.type === 'circle'}
                   rotateAnchorOffset={24}
                   borderStroke="#0071E3"
                   borderStrokeWidth={1.5}
@@ -1055,6 +1261,90 @@ export function EditorCanvas() {
                     return newBox
                   }}
                 />
+
+                {/* Poignée centrale interactive de courbure pour les lignes & flèches */}
+                {selectedElement?.type === 'line' &&
+                  !selectedElement.locked &&
+                  (() => {
+                    const geo = computeLineGeometry(selectedElement)
+                    const rad = (selectedElement.rotation * Math.PI) / 180
+                    const cos = Math.cos(rad)
+                    const sin = Math.sin(rad)
+                    const artX =
+                      selectedElement.x +
+                      geo.midPoint.x * cos -
+                      geo.midPoint.y * sin
+                    const artY =
+                      selectedElement.y +
+                      geo.midPoint.x * sin +
+                      geo.midPoint.y * cos
+                    const screenX = offsetX + artX * zoom
+                    const screenY = offsetY + artY * zoom
+
+                    return (
+                      <KonvaCircle
+                        x={screenX}
+                        y={screenY}
+                        radius={7.5}
+                        fill="#FF9500"
+                        stroke="#FFFFFF"
+                        strokeWidth={2.5}
+                        shadowEnabled
+                        shadowColor="rgba(0,0,0,0.25)"
+                        shadowBlur={6}
+                        draggable
+                        onMouseEnter={(e) => {
+                          const stage = e.target.getStage()
+                          if (stage) stage.container().style.cursor = 'ns-resize'
+                        }}
+                        onMouseLeave={(e) => {
+                          const stage = e.target.getStage()
+                          if (stage) stage.container().style.cursor = 'default'
+                        }}
+                        onDragMove={(e) => {
+                          const dragArtX = (e.target.x() - offsetX) / zoom
+                          const dragArtY = (e.target.y() - offsetY) / zoom
+                          const dx = dragArtX - selectedElement.x
+                          const dy = dragArtY - selectedElement.y
+                          const unrotY = -dx * sin + dy * cos
+                          const nextCurve = Math.max(
+                            -260,
+                            Math.min(
+                              260,
+                              Math.round(
+                                (selectedElement.height / 2 - unrotY) * 2,
+                              ),
+                            ),
+                          )
+                          const nextMidY =
+                            selectedElement.height / 2 - nextCurve / 2
+                          const lockedArtX =
+                            selectedElement.x +
+                            (selectedElement.width / 2) * cos -
+                            nextMidY * sin
+                          const lockedArtY =
+                            selectedElement.y +
+                            (selectedElement.width / 2) * sin +
+                            nextMidY * cos
+                          e.target.position({
+                            x: offsetX + lockedArtX * zoom,
+                            y: offsetY + lockedArtY * zoom,
+                          })
+                          updateElement(
+                            selectedElement.id,
+                            {
+                              curve: nextCurve,
+                              height: Math.max(
+                                selectedElement.height,
+                                Math.abs(nextCurve) + 90,
+                              ),
+                            },
+                            { coalesceKey: `curve-drag:${selectedElement.id}` },
+                          )
+                        }}
+                      />
+                    )
+                  })()}
               </Layer>
             </Stage>
 
