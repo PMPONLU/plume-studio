@@ -15,12 +15,12 @@ export type SidebarTab =
 
 export type TemplateCategory =
   | 'all'
-  | 'ppt'
-  | 'insta-post'
-  | 'insta-story'
+  | 'presentation'
+  | 'social-square'
+  | 'story-vertical'
   | 'logo'
   | 'poster'
-  | 'youtube'
+  | 'video-cover'
 
 export type TextAlign = 'left' | 'center' | 'right'
 export type FontWeight = 'normal' | 'bold'
@@ -205,7 +205,7 @@ export interface SavedProject {
 }
 
 export type TextPresetKind = 'heading' | 'subheading' | 'body'
-export type TextPairingKind = 'editorial' | 'keynote' | 'minimal'
+export type TextPairingKind = 'editorial' | 'modern' | 'minimal'
 export type ShapePresetKind =
   | 'rect'
   | 'rounded-rect'
@@ -262,7 +262,7 @@ export interface EditorStoreState {
   setProjectTitle: (title: string) => void
   setCanvasBackground: (color: string, coalesceKey?: string) => void
   setCanvasGradient: (gradient: CanvasGradient | undefined) => void
-  setCanvasSize: (width: number, height: number, magicResize?: boolean) => void
+  setCanvasSize: (width: number, height: number, adaptContent?: boolean) => void
   applyTheme: (theme: DesignTheme) => void
 
   addPage: () => void

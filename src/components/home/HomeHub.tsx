@@ -31,11 +31,11 @@ function FormatIcon({
 }: {
   category: Exclude<TemplateCategory, 'all'>
 }) {
-  if (category === 'ppt') return <Presentation className="w-4 h-4" />
-  if (category === 'insta-post') return <Camera className="w-4 h-4" />
-  if (category === 'insta-story') return <Smartphone className="w-4 h-4" />
+  if (category === 'presentation') return <Presentation className="w-4 h-4" />
+  if (category === 'social-square') return <Camera className="w-4 h-4" />
+  if (category === 'story-vertical') return <Smartphone className="w-4 h-4" />
   if (category === 'logo') return <Sparkles className="w-3.5 h-3.5" />
-  if (category === 'youtube') return <Video className="w-4 h-4" />
+  if (category === 'video-cover') return <Video className="w-4 h-4" />
   return <MonitorPlay className="w-4 h-4" />
 }
 
@@ -229,7 +229,7 @@ export function HomeHub() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Rechercher un modèle (Pitch deck, Instagram, Logo, Story...)"
+              placeholder="Rechercher un modèle (Pitch deck, Publication carrée, Logo, Story, Affiche...)"
               className="w-full bg-white border border-black/[0.06] focus:border-[#0071E3] rounded-full pl-10 pr-4 py-2 text-[13px] text-[#1D1D1F] placeholder:text-[#86868B] shadow-[0_2px_10px_rgba(0,0,0,0.02)] outline-none transition-all"
             />
           </div>
@@ -263,7 +263,7 @@ export function HomeHub() {
                 Que souhaitez-vous créer aujourd’hui ?
               </h2>
               <p className="text-[13.5px] text-[#86868B] mt-2 max-w-lg mx-auto">
-                Chaque format s’adapte exactement à ses vraies proportions : rectangle 16:9 pour les slides, carré pour Instagram, badge compact pour les logos et vertical 9:16 pour les stories.
+                Chaque format s’adapte exactement à ses vraies proportions : rectangle 16:9 pour les diapositives, carré 1:1 pour les publications, badge compact pour les logos et vertical 9:16 pour les stories.
               </p>
 
               <div className="mt-7 flex flex-wrap items-start justify-center gap-4 sm:gap-6">

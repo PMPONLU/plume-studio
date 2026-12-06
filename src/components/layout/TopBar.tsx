@@ -31,7 +31,7 @@ export function TopBar() {
   const exportProjectJson = useEditorStore((s) => s.exportProjectJson)
 
   const [openMenu, setOpenMenu] = useState<'resize' | 'export' | null>(null)
-  const [useMagicResize, setUseMagicResize] = useState(true)
+  const [useAdaptContent, setUseAdaptContent] = useState(true)
   const [justExported, setJustExported] = useState(false)
 
   const menuRef = useRef<HTMLDivElement | null>(null)
@@ -63,7 +63,7 @@ export function TopBar() {
       ref={menuRef}
       className="h-[52px] w-full bg-white/88 backdrop-blur-xl border-b border-black/[0.06] px-3 sm:px-4 flex items-center justify-between gap-3 shrink-0 z-30 select-none"
     >
-      {/* Gauche : Retour Accueil + Titre + Magic Resize */}
+      {/* Gauche : Retour Accueil + Titre + Sélecteur de format */}
       <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
         <button
           id="back-home-btn"
@@ -94,10 +94,10 @@ export function TopBar() {
           <CloudCheck className="w-3.5 h-3.5 text-[#34C759]" />
         </span>
 
-        {/* Bouton Redimensionner (Magic Resize style Adobe Express / Canva) */}
+        {/* Bouton Adapter le format */}
         <div className="relative hidden md:block">
           <button
-            id="magic-resize-btn"
+            id="smart-resize-btn"
             type="button"
             onClick={() =>
               setOpenMenu(openMenu === 'resize' ? null : 'resize')
@@ -118,16 +118,16 @@ export function TopBar() {
               <div className="flex items-center justify-between px-1">
                 <span className="text-[12px] font-semibold text-[#1D1D1F] flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-[#0071E3]" />
-                  <span>Magic Resize</span>
+                  <span>Adapter le format</span>
                 </span>
                 <label className="flex items-center gap-1.5 text-[11px] text-[#86868B] cursor-pointer">
                   <input
                     type="checkbox"
-                    checked={useMagicResize}
-                    onChange={(e) => setUseMagicResize(e.target.checked)}
+                    checked={useAdaptContent}
+                    onChange={(e) => setUseAdaptContent(e.target.checked)}
                     className="accent-[#0071E3] rounded"
                   />
-                  <span>Adapter contenu</span>
+                  <span>Ajuster contenu</span>
                 </label>
               </div>
 
@@ -140,7 +140,7 @@ export function TopBar() {
                       key={fmt.id}
                       type="button"
                       onClick={() => {
-                        setCanvasSize(fmt.width, fmt.height, useMagicResize)
+                        setCanvasSize(fmt.width, fmt.height, useAdaptContent)
                         setOpenMenu(null)
                       }}
                       className={`w-full px-3 py-2 rounded-xl flex items-center justify-between text-left transition-colors cursor-pointer ${

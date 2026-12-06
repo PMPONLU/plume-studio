@@ -454,7 +454,7 @@ export const useEditorStore = create<EditorStoreState>((set, get) => {
       }))
     },
 
-    setCanvasSize: (width, height, magicResize = true) =>
+    setCanvasSize: (width, height, adaptContent = true) =>
       set((state) => {
         const safeW = Math.min(4000, Math.max(200, Math.round(width)))
         const safeH = Math.min(4000, Math.max(200, Math.round(height)))
@@ -466,7 +466,7 @@ export const useEditorStore = create<EditorStoreState>((set, get) => {
         const scaleY = safeH / state.canvasHeight
         const uniform = Math.min(scaleX, scaleY)
 
-        const nextPages = magicResize
+        const nextPages = adaptContent
           ? state.pages.map((page) => ({
               ...page,
               elements: page.elements.map((el) => {
@@ -908,12 +908,12 @@ export const useEditorStore = create<EditorStoreState>((set, get) => {
             lineHeight: 1.12,
           },
         ]
-      } else if (pairing === 'keynote') {
+      } else if (pairing === 'modern') {
         items = [
           {
             id: mainId,
             type: 'text',
-            name: 'Titre Keynote',
+            name: 'Titre Moderne',
             x,
             y: centerY - Math.round(76 * baseScale),
             width: boxW,
@@ -932,7 +932,7 @@ export const useEditorStore = create<EditorStoreState>((set, get) => {
           {
             id: kickerId,
             type: 'text',
-            name: 'Sous-titre Keynote',
+            name: 'Sous-titre Moderne',
             x,
             y: centerY + Math.round(38 * baseScale),
             width: boxW,

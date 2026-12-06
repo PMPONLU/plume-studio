@@ -40,45 +40,45 @@ export const TEMPLATE_CATEGORIES: {
   label: string
 }[] = [
   { id: 'all', label: 'Tous' },
-  { id: 'ppt', label: 'Présentation' },
-  { id: 'insta-post', label: 'Post Insta' },
-  { id: 'insta-story', label: 'Story' },
+  { id: 'presentation', label: 'Présentation' },
+  { id: 'social-square', label: 'Post Carré' },
+  { id: 'story-vertical', label: 'Story 9:16' },
   { id: 'logo', label: 'Logo' },
   { id: 'poster', label: 'Affiche' },
-  { id: 'youtube', label: 'YouTube' },
+  { id: 'video-cover', label: 'Vidéo 16:9' },
 ]
 
 export const FORMAT_PRESETS: FormatPreset[] = [
   {
-    id: 'fmt-ppt',
+    id: 'fmt-presentation',
     label: 'Présentation 16:9',
     shortLabel: 'Présentation',
-    category: 'ppt',
+    category: 'presentation',
     width: 1920,
     height: 1080,
     accent: '#0071E3',
   },
   {
-    id: 'fmt-insta-post',
-    label: 'Post Instagram',
-    shortLabel: 'Post Insta',
-    category: 'insta-post',
+    id: 'fmt-social-square',
+    label: 'Publication Carrée 1:1',
+    shortLabel: 'Post Carré',
+    category: 'social-square',
     width: 1080,
     height: 1080,
     accent: '#E11D48',
   },
   {
-    id: 'fmt-insta-story',
-    label: 'Story / Reel',
+    id: 'fmt-story-vertical',
+    label: 'Story Verticale 9:16',
     shortLabel: 'Story 9:16',
-    category: 'insta-story',
+    category: 'story-vertical',
     width: 1080,
     height: 1920,
     accent: '#EA580C',
   },
   {
     id: 'fmt-logo',
-    label: 'Logo & Marque',
+    label: 'Logo & Emblème',
     shortLabel: 'Logo',
     category: 'logo',
     width: 800,
@@ -87,7 +87,7 @@ export const FORMAT_PRESETS: FormatPreset[] = [
   },
   {
     id: 'fmt-poster',
-    label: 'Affiche Portrait',
+    label: 'Affiche Portrait 4:5',
     shortLabel: 'Affiche 4:5',
     category: 'poster',
     width: 1080,
@@ -95,10 +95,10 @@ export const FORMAT_PRESETS: FormatPreset[] = [
     accent: '#F59E0B',
   },
   {
-    id: 'fmt-youtube',
-    label: 'Miniature YouTube',
-    shortLabel: 'YouTube',
-    category: 'youtube',
+    id: 'fmt-video-cover',
+    label: 'Miniature Vidéo 16:9',
+    shortLabel: 'Vidéo 16:9',
+    category: 'video-cover',
     width: 1280,
     height: 720,
     accent: '#FF3B30',
@@ -107,8 +107,8 @@ export const FORMAT_PRESETS: FormatPreset[] = [
 
 export const DESIGN_THEMES: DesignTheme[] = [
   {
-    id: 'theme-keynote',
-    name: 'Keynote Pur',
+    id: 'theme-studio-pure',
+    name: 'Studio Pur',
     background: '#FFFFFF',
     surface: '#F5F5F7',
     primary: '#0071E3',
@@ -241,7 +241,7 @@ export const GRADIENT_PRESETS: GradientPreset[] = [
   },
   {
     id: 'grad-silver',
-    name: 'Aluminium Apple',
+    name: 'Aluminium Givré',
     from: '#F5F5F7',
     to: '#E2E8F0',
     angle: 160,
@@ -329,13 +329,13 @@ export const VECTOR_STICKERS: VectorSticker[] = [
 ]
 
 export const DESIGN_TEMPLATES: DesignTemplate[] = [
-  // 1. PRÉSENTATIONS PPT (1920 × 1080)
+  // 1. PRÉSENTATIONS 16:9 (1920 × 1080)
   {
-    id: 'ppt-pitch-deck',
+    id: 'slide-pitch-deck',
     name: 'Pitch Deck Startup',
     subtitle: 'Couverture 16:9 • Impact & clarté',
-    category: 'ppt',
-    categoryLabel: 'PPT 16:9',
+    category: 'presentation',
+    categoryLabel: 'Slide 16:9',
     width: 1920,
     height: 1080,
     canvasBackground: '#0F172A',
@@ -536,11 +536,11 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
   },
 
   {
-    id: 'ppt-bilan-chiffres',
+    id: 'slide-bilan-chiffres',
     name: 'Slide Chiffres & Bilan',
     subtitle: 'Présentation pro • 3 cartes KPI',
-    category: 'ppt',
-    categoryLabel: 'PPT 16:9',
+    category: 'presentation',
+    categoryLabel: 'Slide 16:9',
     width: 1920,
     height: 1080,
     canvasBackground: '#F5F5F7',
@@ -755,11 +755,11 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
   },
 
   {
-    id: 'ppt-editorial-deck',
-    name: 'Keynote Éditorial',
+    id: 'slide-editorial-deck',
+    name: 'Présentation Éditoriale',
     subtitle: 'Direction artistique • Sérif & Sable',
-    category: 'ppt',
-    categoryLabel: 'PPT 16:9',
+    category: 'presentation',
+    categoryLabel: 'Slide 16:9',
     width: 1920,
     height: 1080,
     canvasBackground: '#FAF7F2',
@@ -872,13 +872,13 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
     ],
   },
 
-  // 2. PUBLICATIONS INSTAGRAM (1080 × 1080)
+  // 2. PUBLICATIONS CARRÉES 1:1 (1080 × 1080)
   {
-    id: 'insta-lancement',
-    name: 'Annonce Produit Insta',
-    subtitle: 'Post carré 1:1 • Moderne & contrasté',
-    category: 'insta-post',
-    categoryLabel: 'Post Insta',
+    id: 'post-lancement',
+    name: 'Annonce Produit Studio',
+    subtitle: 'Format carré 1:1 • Moderne & contrasté',
+    category: 'social-square',
+    categoryLabel: 'Carré 1:1',
     width: 1080,
     height: 1080,
     canvasBackground: '#0F172A',
@@ -986,11 +986,11 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
   },
 
   {
-    id: 'insta-carrousel',
+    id: 'post-carrousel',
     name: 'Carrousel Conseil UI',
-    subtitle: 'Post éducatif • Swipe Instagram',
-    category: 'insta-post',
-    categoryLabel: 'Post Insta',
+    subtitle: 'Publication éducative • Format carré',
+    category: 'social-square',
+    categoryLabel: 'Carré 1:1',
     width: 1080,
     height: 1080,
     canvasBackground: '#FEF3C7',
@@ -1121,11 +1121,11 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
   },
 
   {
-    id: 'insta-citation',
+    id: 'post-citation',
     name: 'Citation Minimaliste',
     subtitle: 'Post inspirant • Sérif & Émeraude',
-    category: 'insta-post',
-    categoryLabel: 'Post Insta',
+    category: 'social-square',
+    categoryLabel: 'Carré 1:1',
     width: 1080,
     height: 1080,
     canvasBackground: '#ECFDF5',
@@ -1174,7 +1174,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
         rotation: 0,
         opacity: 1,
         fill: '#1D1D1F',
-        text: '« La simplicité est la sophistication suprême du design. »',
+        text: '« Clarté, équilibre et justesse forment l’essence d’un bon design. »',
         fontSize: 64,
         fontFamily: 'Playfair Display',
         fontWeight: 'bold',
@@ -1193,7 +1193,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
         rotation: 0,
         opacity: 0.75,
         fill: '#0D9488',
-        text: '@PLUME.STUDIO • INSPIRATION',
+        text: 'CARNET D’ATELIER • INSPIRATION',
         fontSize: 25,
         fontFamily: 'Space Grotesk',
         fontWeight: 'bold',
@@ -1204,12 +1204,12 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
     ],
   },
 
-  // 3. STORIES INSTAGRAM / REELS (1080 × 1920)
+  // 3. STORIES VERTICALES 9:16 (1080 × 1920)
   {
     id: 'story-evenement',
     name: 'Story Événement & Live',
     subtitle: 'Format vertical 9:16 • Invitation',
-    category: 'insta-story',
+    category: 'story-vertical',
     categoryLabel: 'Story 9:16',
     width: 1080,
     height: 1920,
@@ -1268,7 +1268,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
         rotation: 0,
         opacity: 1,
         fill: '#FFFFFF',
-        text: '● MASTERCLASS EN DIRECT',
+        text: '● CONFÉRENCE EN DIRECT',
         fontSize: 24,
         fontFamily: 'Space Grotesk',
         fontWeight: 'bold',
@@ -1319,7 +1319,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
         rotation: 0,
         opacity: 0.95,
         fill: '#F8FAFC',
-        text: 'JEUDI 18 DÉCEMBRE • 20H00\nSession Q&A + Kit offert aux inscrits',
+        text: 'JEUDI 18 DÉCEMBRE • 20H00\nSession Q&A + Guide offert aux inscrits',
         fontSize: 34,
         fontFamily: 'Inter',
         fontWeight: 'bold',
@@ -1366,7 +1366,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
     id: 'story-promo',
     name: 'Story Offre & Collection',
     subtitle: 'Format vertical 9:16 • E-commerce',
-    category: 'insta-story',
+    category: 'story-vertical',
     categoryLabel: 'Story 9:16',
     width: 1080,
     height: 1920,
@@ -1450,7 +1450,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
         rotation: 0,
         opacity: 1,
         fill: '#1D1D1F',
-        text: 'Nouvelle Collection Studio',
+        text: 'Nouvelle Collection Hiver',
         fontSize: 96,
         fontFamily: 'Playfair Display',
         fontWeight: 'bold',
@@ -1469,7 +1469,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
         rotation: 0,
         opacity: 0.8,
         fill: '#3A3A3C',
-        text: 'Avec le code privilège : PLUME30',
+        text: 'Avec le code privilège : HIVER30',
         fontSize: 34,
         fontFamily: 'Inter',
         fontWeight: 'normal',
@@ -1512,10 +1512,10 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
     ],
   },
 
-  // 4. LOGOS & IDENTITÉS DE MARQUE (800 × 800)
+  // 4. LOGOS & IDENTITÉS VISUELLES (800 × 800)
   {
     id: 'logo-tech-saas',
-    name: 'Logo Tech & SaaS',
+    name: 'Logo Tech & Produit',
     subtitle: 'Emblème géométrique • 800×800',
     category: 'logo',
     categoryLabel: 'Logo',
@@ -1524,7 +1524,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
     canvasBackground: '#0F172A',
     accentColor: '#0EA5E9',
     secondaryColor: '#0071E3',
-    previewHeadline: 'NEXUS',
+    previewHeadline: 'ASTRAL',
     elements: [
       {
         id: 'lg1-tile',
@@ -1576,7 +1576,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
         rotation: 0,
         opacity: 1,
         fill: '#FFFFFF',
-        text: 'NEXUS',
+        text: 'ASTRAL',
         fontSize: 78,
         fontFamily: 'Space Grotesk',
         fontWeight: 'bold',
@@ -1595,7 +1595,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
         rotation: 0,
         opacity: 0.7,
         fill: '#0EA5E9',
-        text: 'INTELLIGENCE VISUELLE',
+        text: 'ARCHITECTURE LOGICIELLE',
         fontSize: 22,
         fontFamily: 'Inter',
         fontWeight: 'bold',
@@ -1617,7 +1617,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
     canvasBackground: '#FAF8F5',
     accentColor: '#1D1D1F',
     secondaryColor: '#EA580C',
-    previewHeadline: 'MAISON M',
+    previewHeadline: 'ATELIER L',
     elements: [
       {
         id: 'lg2-ring',
@@ -1643,7 +1643,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
         rotation: 0,
         opacity: 1,
         fill: '#FAF8F5',
-        text: 'M',
+        text: 'L',
         fontSize: 112,
         fontFamily: 'Playfair Display',
         fontWeight: 'bold',
@@ -1675,7 +1675,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
         rotation: 0,
         opacity: 1,
         fill: '#1D1D1F',
-        text: 'Maison Marais',
+        text: 'Atelier Lueur',
         fontSize: 66,
         fontFamily: 'Playfair Display',
         fontWeight: 'bold',
@@ -1716,7 +1716,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
     canvasBackground: '#FFFFFF',
     accentColor: '#0D9488',
     secondaryColor: '#F59E0B',
-    previewHeadline: 'kroma.',
+    previewHeadline: 'sérif.',
     elements: [
       {
         id: 'lg3-c1',
@@ -1755,7 +1755,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
         rotation: 0,
         opacity: 1,
         fill: '#1D1D1F',
-        text: 'kroma.',
+        text: 'sérif.',
         fontSize: 84,
         fontFamily: 'Plus Jakarta Sans',
         fontWeight: 'bold',
@@ -1787,7 +1787,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
         rotation: 0,
         opacity: 1,
         fill: '#FFFFFF',
-        text: 'STUDIO GRAPHIQUE',
+        text: 'ATELIER GRAPHIQUE',
         fontSize: 18,
         fontFamily: 'Space Grotesk',
         fontWeight: 'bold',
@@ -1862,7 +1862,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
         rotation: 0,
         opacity: 0.75,
         fill: '#1D1D1F',
-        text: 'GALERIE PLUME • PARIS',
+        text: 'GALERIE D’ART • EXPOSITION',
         fontSize: 26,
         fontFamily: 'Space Grotesk',
         fontWeight: 'bold',
@@ -1911,13 +1911,13 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
     ],
   },
 
-  // 6. MINIATURE YOUTUBE (1280 × 720)
+  // 6. MINIATURE VIDÉO 16:9 (1280 × 720)
   {
-    id: 'yt-tech-review',
-    name: 'Miniature YouTube Studio',
-    subtitle: '1280×720 • Fort taux de clic',
-    category: 'youtube',
-    categoryLabel: 'YouTube',
+    id: 'video-tech-guide',
+    name: 'Miniature Vidéo Impact',
+    subtitle: '1280×720 • Couverture 16:9',
+    category: 'video-cover',
+    categoryLabel: 'Vidéo 16:9',
     width: 1280,
     height: 720,
     canvasBackground: '#0F172A',

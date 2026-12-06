@@ -486,7 +486,7 @@ export function EditorCanvas() {
     >
       {/* ZONE DE SCÈNE CENTRALE */}
       <div className="flex-1 min-h-0 relative overflow-hidden">
-        {/* PILULE FLOTTANTE SUPÉRIEURE : Contextuelle (Élément sélectionné OU Actions de page style Adobe Express) */}
+        {/* PILULE FLOTTANTE SUPÉRIEURE : Contextuelle */}
         {!editingTextElement && (
           <div
             id="floating-quick-bar"
@@ -1030,7 +1030,7 @@ export function EditorCanvas() {
                   />
                 )}
 
-                {/* Transformer avec poignées circulaires Apple Blue */}
+                {/* Transformer avec poignées circulaires */}
                 <Transformer
                   ref={transformerRef}
                   enabledAnchors={enabledAnchors}

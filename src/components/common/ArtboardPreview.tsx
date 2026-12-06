@@ -27,7 +27,7 @@ export function ArtboardPreview({
   const safeW = Math.max(1, width)
   const safeH = Math.max(1, height)
 
-  // Différencier visuellement l'échelle d'un petit format (ex: Logo 800×800) d'un grand format (ex: Post Insta 1080×1080 ou PPT 1920×1080)
+  // Différencier visuellement l'échelle d'un petit format (ex: Logo 800×800) d'un grand format (ex: 1080×1080 ou 1920×1080)
   const physicalScaleFactor =
     safeW <= 850 && safeH <= 850 ? 0.8 : 1
 

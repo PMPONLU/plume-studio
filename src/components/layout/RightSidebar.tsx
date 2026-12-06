@@ -180,7 +180,7 @@ export function RightSidebar() {
       id="editor-right-sidebar"
       className="w-[296px] h-full bg-white/95 backdrop-blur-xl border-l border-black/[0.06] flex flex-col shrink-0 z-20 select-none overflow-hidden"
     >
-      {/* En-tête avec Contrôle Segmenté style Apple macOS */}
+      {/* En-tête avec Contrôle Segmenté */}
       <div className="px-4 pt-3.5 pb-2.5 border-b border-black/[0.05]">
         <div className="grid grid-cols-2 p-0.5 rounded-xl bg-[#F5F5F7]">
           <button
@@ -220,7 +220,7 @@ export function RightSidebar() {
           <div className="flex-1 overflow-y-auto studio-scroll px-4 py-4 space-y-5">
             {!selectedElement ? (
               <>
-                {/* Formats Apple Clean (Magic Resize activé) */}
+                {/* Formats prédéfinis de la page */}
                 <div>
                   <span className="block text-[12px] font-semibold text-[#1D1D1F] mb-2.5">
                     Format de la page
@@ -326,7 +326,7 @@ export function RightSidebar() {
                                 from: e.target.value,
                               })
                             }
-                            className="w-6 h-6 rounded-full apple-color-well cursor-pointer shrink-0"
+                            className="w-6 h-6 rounded-full studio-color-well cursor-pointer shrink-0"
                           />
                           <span className="text-[11px] font-mono uppercase truncate">
                             {canvasGradient.from}
@@ -342,7 +342,7 @@ export function RightSidebar() {
                                 to: e.target.value,
                               })
                             }
-                            className="w-6 h-6 rounded-full apple-color-well cursor-pointer shrink-0"
+                            className="w-6 h-6 rounded-full studio-color-well cursor-pointer shrink-0"
                           />
                           <span className="text-[11px] font-mono uppercase truncate">
                             {canvasGradient.to}
@@ -379,7 +379,7 @@ export function RightSidebar() {
                           onChange={(e) =>
                             setCanvasBackground(e.target.value, 'canvas-bg')
                           }
-                          className="w-7 h-7 rounded-full ring-1 ring-black/10 apple-color-well cursor-pointer shrink-0"
+                          className="w-7 h-7 rounded-full ring-1 ring-black/10 studio-color-well cursor-pointer shrink-0"
                         />
                         <span className="text-[12px] font-mono font-medium text-[#1D1D1F] uppercase">
                           {canvasBackground}
@@ -469,7 +469,7 @@ export function RightSidebar() {
                   </div>
                 ) : (
                   <>
-                    {/* ALIGNEMENT SUR LA PAGE (6 directions style Adobe Express / Keynote) */}
+                    {/* ALIGNEMENT SUR LA PAGE (6 directions) */}
                     <div>
                       <span className="block text-[12px] font-semibold text-[#1D1D1F] mb-1.5">
                         Aligner sur la page
@@ -763,7 +763,7 @@ export function RightSidebar() {
                                 { coalesceKey: `fill:${selectedElement.id}` },
                               )
                             }
-                            className="w-7 h-7 rounded-full ring-1 ring-black/10 apple-color-well cursor-pointer shrink-0"
+                            className="w-7 h-7 rounded-full ring-1 ring-black/10 studio-color-well cursor-pointer shrink-0"
                           />
                           <span className="text-[12px] font-mono font-medium text-[#1D1D1F] uppercase">
                             {selectedElement.fill}
@@ -821,7 +821,7 @@ export function RightSidebar() {
                                 { coalesceKey: `stroke:${selectedElement.id}` },
                               )
                             }
-                            className="w-6 h-6 rounded-full ring-1 ring-black/10 apple-color-well cursor-pointer shrink-0"
+                            className="w-6 h-6 rounded-full ring-1 ring-black/10 studio-color-well cursor-pointer shrink-0"
                           />
                           <input
                             type="range"
@@ -844,7 +844,7 @@ export function RightSidebar() {
                       </div>
                     )}
 
-                    {/* EFFET D'OMBRE PORTÉE (Inspiration Adobe Express Effects) */}
+                    {/* EFFET D'OMBRE PORTÉE */}
                     <div className="p-3 rounded-2xl bg-[#F5F5F7] space-y-2.5">
                       <label className="flex items-center justify-between cursor-pointer">
                         <span className="text-[12px] font-semibold text-[#1D1D1F]">

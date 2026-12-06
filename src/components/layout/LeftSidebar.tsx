@@ -194,7 +194,7 @@ export function LeftSidebar() {
       id="editor-left-sidebar"
       className="flex h-full shrink-0 z-20 select-none"
     >
-      {/* Dock vertical style Adobe Express × Apple */}
+      {/* Dock d'outils vertical */}
       <nav
         aria-label="Outils de création"
         className="w-[70px] bg-white/92 backdrop-blur-xl border-r border-black/[0.06] py-3 px-2 flex flex-col items-center gap-1"
@@ -246,7 +246,7 @@ export function LeftSidebar() {
             </button>
           </div>
 
-          {/* Barre de recherche intégrée pour Modèles & Éléments (comme sur les captures Canva/Adobe Express) */}
+          {/* Barre de recherche intégrée pour Modèles & Éléments */}
           {(activeTab === 'templates' || activeTab === 'shapes') && (
             <div className="px-4 pb-2.5">
               <div className="relative">
@@ -291,7 +291,7 @@ export function LeftSidebar() {
           )}
 
           <div className="flex-1 overflow-y-auto studio-scroll px-4 py-3 space-y-4">
-            {/* 1. ONGLET MODÈLES — Grille 2 colonnes compacte style Canva / Adobe Express */}
+            {/* 1. ONGLET MODÈLES */}
             {activeTab === 'templates' && (
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-2.5">
@@ -322,7 +322,7 @@ export function LeftSidebar() {
               </div>
             )}
 
-            {/* 2. ONGLET STYLES & THÈMES EN 1 CLIC (Inspiration Canva Styles + Adobe Theme) */}
+            {/* 2. ONGLET STYLES & THÈMES EN 1 CLIC */}
             {activeTab === 'styles' && (
               <div className="space-y-3">
                 <p className="text-[11.5px] text-[#86868B] leading-relaxed">
@@ -366,7 +366,7 @@ export function LeftSidebar() {
               </div>
             )}
 
-            {/* 3. ONGLET TEXTE + GRILLE VISUELLE "Ag" (Inspiration Adobe Express) */}
+            {/* 3. ONGLET TEXTE + APERÇUS DE POLICES */}
             {activeTab === 'text' && (
               <div className="space-y-4">
                 <div className="space-y-2">
@@ -404,7 +404,7 @@ export function LeftSidebar() {
                   </button>
                 </div>
 
-                {/* Aperçus visuels "Ag" des polices comme sur Adobe Express */}
+                {/* Aperçus visuels des polices */}
                 <div>
                   <div className="text-[11px] font-medium text-[#86868B] mb-2">
                     Caractères & Polices
@@ -457,11 +457,11 @@ export function LeftSidebar() {
                   <div className="space-y-2">
                     <button
                       type="button"
-                      onClick={() => addTextPairing('keynote')}
+                      onClick={() => addTextPairing('modern')}
                       className="w-full text-left p-3 rounded-2xl border border-black/[0.06] bg-white hover:border-black/20 transition-all cursor-pointer"
                     >
                       <div className="text-[14px] font-bold tracking-tight text-[#1D1D1F]">
-                        Keynote Moderne
+                        Studio Moderne
                       </div>
                       <div className="text-[11px] text-[#86868B]">
                         Clarté minimale & équilibre
@@ -601,7 +601,7 @@ export function LeftSidebar() {
               </div>
             )}
 
-            {/* 5. ONGLET ARRIÈRE-PLANS (Dégradés + Couleurs unies style Adobe Express) */}
+            {/* 5. ONGLET ARRIÈRE-PLANS (Dégradés + Couleurs unies) */}
             {activeTab === 'backgrounds' && (
               <div className="space-y-4">
                 <div>
