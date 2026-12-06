@@ -6,6 +6,10 @@ import type {
   TemplateCategory,
   VectorSticker,
 } from '../types/editor'
+import {
+  EDITORIAL_PRESENTATION_TEMPLATES,
+  EDITORIAL_STORY_TEMPLATES,
+} from './editorialTemplates'
 
 export const FONT_OPTIONS = [
   { label: 'Plus Jakarta Sans', value: 'Plus Jakarta Sans', sample: 'Moderne' },
@@ -18,18 +22,18 @@ export const FONT_OPTIONS = [
 
 export const COLOR_SWATCHES = [
   '#1D1D1F',
-  '#3A3A3C',
+  '#0E0F11',
   '#86868B',
   '#FFFFFF',
   '#F5F5F7',
-  '#FAF7F2',
+  '#E7E0D3',
+  '#CCF63C',
+  '#1E3AFF',
   '#0071E3',
-  '#0EA5E9',
   '#0D9488',
-  '#34C759',
-  '#F59E0B',
+  '#F5A623',
   '#EA580C',
-  '#FF3B30',
+  '#E5192B',
   '#E11D48',
   '#4F46E5',
   '#0F172A',
@@ -194,6 +198,39 @@ export const DESIGN_THEMES: DesignTheme[] = [
     headingFont: 'Plus Jakarta Sans',
     bodyFont: 'Inter',
   },
+  {
+    id: 'theme-acid-carbon',
+    name: 'Acide & Carbone',
+    background: '#0E0F11',
+    surface: '#1B1D22',
+    primary: '#CCF63C',
+    secondary: '#FFFFFF',
+    textDark: '#FFFFFF',
+    headingFont: 'Plus Jakarta Sans',
+    bodyFont: 'Inter',
+  },
+  {
+    id: 'theme-crimson-noir',
+    name: 'Carmin Cinétique',
+    background: '#111115',
+    surface: '#191920',
+    primary: '#E5192B',
+    secondary: '#F5F3EE',
+    textDark: '#FFFFFF',
+    headingFont: 'Bebas Neue',
+    bodyFont: 'Inter',
+  },
+  {
+    id: 'theme-parchment-ink',
+    name: 'Parchemin & Encre',
+    background: '#E7E0D3',
+    surface: '#1C1C1E',
+    primary: '#1C1C1E',
+    secondary: '#C8B99E',
+    textDark: '#1C1C1E',
+    headingFont: 'Bebas Neue',
+    bodyFont: 'Inter',
+  },
 ]
 
 export const GRADIENT_PRESETS: GradientPreset[] = [
@@ -330,6 +367,7 @@ export const VECTOR_STICKERS: VectorSticker[] = [
 
 export const DESIGN_TEMPLATES: DesignTemplate[] = [
   // 1. PRÉSENTATIONS 16:9 (1920 × 1080)
+  ...EDITORIAL_PRESENTATION_TEMPLATES,
   {
     id: 'slide-pitch-deck',
     name: 'Pitch Deck Startup',
@@ -1205,6 +1243,7 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
   },
 
   // 3. STORIES VERTICALES 9:16 (1080 × 1920)
+  ...EDITORIAL_STORY_TEMPLATES,
   {
     id: 'story-evenement',
     name: 'Story Événement & Live',

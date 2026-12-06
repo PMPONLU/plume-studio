@@ -59,6 +59,11 @@ function CompactTemplateCard({
           maxHeight={88}
           className="rounded-md shadow-xs ring-1 ring-black/[0.06] group-hover:scale-[1.05] transition-transform duration-200"
         />
+        {tpl.additionalPages && tpl.additionalPages.length > 0 && (
+          <span className="absolute top-1.5 right-1.5 text-[8.5px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-[#1D1D1F]/80 text-white">
+            {1 + tpl.additionalPages.length}p
+          </span>
+        )}
       </div>
 
       <div className="px-2.5 py-2 border-t border-black/[0.04]">

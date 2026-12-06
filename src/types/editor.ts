@@ -191,6 +191,7 @@ export interface DesignTemplate {
   secondaryColor?: string
   previewHeadline: string
   elements: CanvasElement[]
+  additionalPages?: Omit<CanvasPage, 'id'>[]
 }
 
 export interface SavedProject {

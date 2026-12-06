@@ -445,6 +445,11 @@ export function HomeHub() {
                       >
                         {tpl.categoryLabel}
                       </span>
+                      {tpl.additionalPages && tpl.additionalPages.length > 0 && (
+                        <span className="absolute top-3 right-3 text-[9.5px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#1D1D1F]/80 text-white backdrop-blur-xs">
+                          {1 + tpl.additionalPages.length} slides
+                        </span>
+                      )}
                     </div>
 
                     <div className="px-4 py-3.5 flex items-center justify-between gap-2">

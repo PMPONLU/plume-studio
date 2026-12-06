@@ -266,7 +266,7 @@ export const useEditorStore = create<EditorStoreState>((set, get) => {
     startProjectFromTemplate: (template: DesignTemplate) =>
       set((state) => {
         const projId = createId('proj')
-        const page: CanvasPage = {
+        const firstPage: CanvasPage = {
           id: createId('page'),
           title: 'Page 1',
           canvasBackground: template.canvasBackground,
@@ -278,12 +278,27 @@ export const useEditorStore = create<EditorStoreState>((set, get) => {
             id: createId(el.type),
           })),
         }
+        const extraPages: CanvasPage[] = (template.additionalPages ?? []).map(
+          (extra, idx) => ({
+            id: createId('page'),
+            title: extra.title || `Page ${idx + 2}`,
+            canvasBackground: extra.canvasBackground,
+            canvasGradient: extra.canvasGradient
+              ? { ...extra.canvasGradient }
+              : undefined,
+            elements: extra.elements.map((el) => ({
+              ...el,
+              id: createId(el.type),
+            })),
+          }),
+        )
+        const allPages = [firstPage, ...extraPages]
         const nextSaved = upsertSavedProject(state.savedProjects, {
           id: projId,
           title: template.name,
           canvasWidth: template.width,
           canvasHeight: template.height,
-          pages: [page],
+          pages: allPages,
         })
         return {
           appView: 'editor',
@@ -291,7 +306,7 @@ export const useEditorStore = create<EditorStoreState>((set, get) => {
           projectTitle: template.name,
           canvasWidth: template.width,
           canvasHeight: template.height,
-          ...syncDerivedFromPages([page], page.id),
+          ...syncDerivedFromPages(allPages, firstPage.id),
           savedProjects: nextSaved,
           lastSavedAt: Date.now(),
           selectedId: null,
@@ -1339,7 +1354,7 @@ export const useEditorStore = create<EditorStoreState>((set, get) => {
           ...el,
           id: createId(el.type),
         }))
-        const nextPages = state.pages.map((p) =>
+        const basePages = state.pages.map((p) =>
           p.id === state.activePageId
             ? {
                 ...p,
@@ -1351,6 +1366,22 @@ export const useEditorStore = create<EditorStoreState>((set, get) => {
               }
             : p,
         )
+        const extraPages: CanvasPage[] =
+          state.pages.length === 1 && template.additionalPages?.length
+            ? template.additionalPages.map((extra, idx) => ({
+                id: createId('page'),
+                title: extra.title || `Page ${idx + 2}`,
+                canvasBackground: extra.canvasBackground,
+                canvasGradient: extra.canvasGradient
+                  ? { ...extra.canvasGradient }
+                  : undefined,
+                elements: extra.elements.map((el) => ({
+                  ...el,
+                  id: createId(el.type),
+                })),
+              }))
+            : []
+        const nextPages = [...basePages, ...extraPages]
         const nextTitle =
           state.pages.length === 1 ? template.name : state.projectTitle
         const nextSaved = upsertSavedProject(state.savedProjects, {

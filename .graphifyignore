@@ -1,0 +1,11 @@
+node_modules/
+dist/
+upload/
+PMPONLU/
+graphify-out/
+package-lock.json
+Capture_*.png
+IMG_*.JPG
+*.jpg
+*.JPG
+.*
